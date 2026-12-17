@@ -10,8 +10,12 @@ The UI (kit/rebuild_gui.pyw) drives the same Builder.
 """
 import argparse, glob, hashlib, io, json, os, shutil, socket, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 
-KIT = os.path.dirname(os.path.abspath(__file__))
+FROZEN = getattr(sys, "frozen", False)                       # packaged app (PyInstaller): files are in sys._MEIPASS
+KIT = os.path.join(sys._MEIPASS, "kit") if FROZEN else os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(KIT)
+HOME = os.path.join(os.path.expanduser("~"), "PSPPortRebuildKit") if FROZEN else ROOT   # writable: work/, out/, settings
+IS_WIN = sys.platform == "win32"
+NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PIPE = os.path.join(ROOT, "pipeline")
 RECIPE = os.path.join(ROOT, "recipe")
 sys.path.insert(0, PIPE)
@@ -53,11 +57,12 @@ class Builder:
     def p(self, *a): return os.path.join(self.work, *a)
 
     def run_py(self, script, *args, env=None):
-        cmd = [sys.executable, "-u", os.path.join(PIPE, script)] + [str(a) for a in args]
+        exe = [sys.executable, "--run-script"] if FROZEN else [sys.executable, "-u"]     # the app re-runs itself as the script
+        cmd = exe + [os.path.join(PIPE, script)] + [str(a) for a in args]
         self.log("$ " + script + " " + " ".join(os.path.basename(str(a)) if os.sep in str(a) or "/" in str(a) else str(a) for a in args))
         e = dict(os.environ); e.update(env or {}); e["PYTHONIOENCODING"] = "utf-8"
         pr = subprocess.Popen(cmd, cwd=PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=e, text=True,
-                              encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                              encoding="utf-8", errors="replace", creationflags=NOWIN)
         tail = []
         for line in pr.stdout:
             line = line.rstrip(); tail = (tail + [line])[-30:]
@@ -85,6 +90,13 @@ class Builder:
             self.on_step(i, "skip" if note == "skipped" else "done", note or f"{time.time() - t:.0f}s")
         return self.verify_note
 
+    def shell(self, cmd):
+        """bash with pspdev on PATH: WSL on Windows, the local shell on macOS / Linux."""
+        env = '. /etc/profile.d/pspdev.sh 2>/dev/null; export PSPDEV="${PSPDEV:-/usr/local/pspdev}"; export PATH="$PSPDEV/bin:$PATH"; '
+        argv = (["wsl.exe", "-d", self.c.get("distro", "Ubuntu"), "-u", "root", "-e", "bash", "-c", env + cmd] if IS_WIN
+                else ["bash", "-lc", env + cmd])
+        return subprocess.run(argv, capture_output=True, text=True, creationflags=NOWIN)
+
     # ------------------------------------------------------------------ steps
     def s_check(self):
         for k, what in (("apk108", "1.0.8 APK"), ("apk16", "1.6.x APK"), ("assetripper", "AssetRipper")):
@@ -98,11 +110,9 @@ class Builder:
             with zipfile.ZipFile(self.c[k]) as z:
                 if not any(n.startswith("assets/bin/Data/") for n in z.namelist()): raise BuildError(f"{self.c[k]} has no Unity data")
         if self.c.get("eboot", True):
-            r = subprocess.run(["wsl.exe", "-d", self.c.get("distro", "Ubuntu"), "-u", "root", "--", "bash", "-c",
-                                ". /etc/profile.d/pspdev.sh 2>/dev/null; command -v psp-gcc"], capture_output=True, text=True,
-                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            if "psp-gcc" not in r.stdout: raise BuildError("pspdev not found in WSL (" + self.c.get("distro", "Ubuntu") +
-                                                         "). Install it, or untick 'Compile EBOOT'.")
+            r = self.shell("command -v psp-gcc")
+            if "psp-gcc" not in r.stdout: raise BuildError("pspdev not found (" + ("WSL " + self.c.get("distro", "Ubuntu") if IS_WIN else
+                                                         "set PSPDEV or install it to /usr/local/pspdev") + "). Install it, or untick 'Compile EBOOT'.")
             self.log("    pspdev: " + r.stdout.strip())
         self.log("    inputs OK")
 
@@ -119,7 +129,7 @@ class Builder:
         port = self.c.get("ripper_port", 5123)
         pr = subprocess.Popen([self.c["assetripper"], "--headless", "--port", str(port)], stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL, cwd=os.path.dirname(self.c["assetripper"]),
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                              creationflags=NOWIN)
         try:
             for _ in range(120):
                 try: socket.create_connection(("127.0.0.1", port), 1).close(); break
@@ -279,11 +289,9 @@ class Builder:
         r = os.path.join(b, "psp", "runner")
         for f in os.listdir(self.gen): shutil.copy(os.path.join(self.gen, f), r)
         for f in ("ICON0.PNG", "PIC1.PNG"): shutil.copy(self.p("icons", f), r)
-        wr = "/mnt/" + r[0].lower() + r[2:].replace("\\", "/")
-        cmd = f". /etc/profile.d/pspdev.sh; cd '{wr}' && make RELEASE=1 2>&1 | grep -E 'error|warning: impl|\\*\\*\\*' -A3; ls -la EBOOT.PBP"
-        self.log("$ make RELEASE=1 (WSL)")
-        p = subprocess.run(["wsl.exe", "-d", self.c.get("distro", "Ubuntu"), "-u", "root", "--", "bash", "-c", cmd],
-                           capture_output=True, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        wr = ("/mnt/" + r[0].lower() + r[2:].replace("\\", "/")) if IS_WIN else r
+        self.log("$ make RELEASE=1" + (" (WSL)" if IS_WIN else ""))
+        p = self.shell(f"cd '{wr}' && make RELEASE=1 2>&1 | grep -E 'error|warning: impl|\\*\\*\\*' -A3; ls -la EBOOT.PBP")
         for line in (p.stdout + p.stderr).splitlines(): self.log("    " + line)
         if not os.path.exists(os.path.join(r, "EBOOT.PBP")): raise BuildError("EBOOT.PBP was not produced (see log)")
         shutil.copy(os.path.join(r, "EBOOT.PBP"), os.path.join(self.stage, "EBOOT.PBP"))
@@ -301,7 +309,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apk108", required=True); ap.add_argument("--apk16", required=True); ap.add_argument("--apk196")
     ap.add_argument("--assetripper", required=True); ap.add_argument("--pic1")
-    ap.add_argument("--out", default=os.path.join(ROOT, "out")); ap.add_argument("--work", default=os.path.join(ROOT, "work"))
+    ap.add_argument("--out", default=os.path.join(HOME, "out")); ap.add_argument("--work", default=os.path.join(HOME, "work"))
     ap.add_argument("--no-eboot", action="store_true"); ap.add_argument("--wsl-distro", default="Ubuntu"); ap.add_argument("--clean", action="store_true")
     a = ap.parse_args()
     cfg = dict(apk108=a.apk108, apk16=a.apk16, apk196=a.apk196, assetripper=a.assetripper, pic1=a.pic1, out=a.out, work=a.work,

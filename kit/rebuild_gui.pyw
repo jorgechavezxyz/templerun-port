@@ -1,22 +1,33 @@
 """Desktop UI for kit/rebuild.py. Pick your APKs and AssetRipper, press Build. Settings are kept in kit/settings.json
 (git-ignored: it holds paths on this machine)."""
-import json, os, queue, shutil, subprocess, sys, threading, time, tkinter as tk
+import json, os, queue, runpy, shutil, subprocess, sys, threading, time
+
+if len(sys.argv) > 2 and sys.argv[1] == "--run-script":      # packaged app: run one pipeline script in this process
+    script = sys.argv[2]; sys.argv = sys.argv[2:]; sys.path.insert(0, os.path.dirname(script))
+    if sys.stdout is None: sys.stdout = open(1, "w", encoding="utf-8", errors="replace", closefd=False)   # windowed bootloader
+    if sys.stderr is None: sys.stderr = sys.stdout
+    sys.stdout.reconfigure(line_buffering=True); runpy.run_path(script, run_name="__main__"); sys.exit(0)
+
+import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rebuild import Builder, BuildError, ROOT
+from rebuild import Builder, BuildError, ROOT, HOME, IS_WIN
 
-SETTINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
+os.makedirs(HOME, exist_ok=True)
+SETTINGS = os.path.join(HOME, "kit_settings.json") if HOME != ROOT else os.path.join(ROOT, "kit", "settings.json")
+MAC = sys.platform == "darwin"
 
 BG, PANEL, FIELD, LINE = "#16181d", "#1e2128", "#262a33", "#323743"
 TEXT, DIM, ACCENT, OK, BAD, WARN = "#e6e8ee", "#8a90a0", "#5b8cff", "#3ecf8e", "#ff6b6b", "#f5b041"
-FONT, MONO = ("Segoe UI", 10), ("Cascadia Mono", 9)
+UIF = "Segoe UI" if IS_WIN else ("Helvetica Neue" if MAC else "DejaVu Sans")
+FONT, MONO = (UIF, 10 if IS_WIN else 12), (("Cascadia Mono", 9) if IS_WIN else ("Menlo", 11) if MAC else ("DejaVu Sans Mono", 9))
 
 FIELDS = [   # key, label, kind, required, hint
     ("apk108", "Base APK (1.0.8)", "file", True, "world, menus, sounds, data"),
     ("apk16", "Characters APK (1.6.x)", "file", True, "the seven runners, the Glitch objective"),
     ("apk196", "Icon APK (1.9.6)", "file", False, "optional: sharper XMB icon"),
-    ("assetripper", "AssetRipper", "exe", True, "AssetRipper.GUI.Free.exe"),
+    ("assetripper", "AssetRipper", "exe", True, "AssetRipper.GUI.Free" + (".exe" if sys.platform == "win32" else "")),
     ("pic1", "XMB background", "image", False, "optional: a screenshot of the port"),
     ("out", "Output folder", "dir", True, "gets PSP/GAME/TEMPLERUN"),
 ]
@@ -26,7 +37,7 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("PSP Port Rebuild Kit"); self.configure(bg=BG); self.geometry("1020x700"); self.minsize(900, 600)
-        self.cfg = {"out": os.path.join(ROOT, "out"), "eboot": True, "distro": "Ubuntu", "clean": False}
+        self.cfg = {"out": os.path.join(HOME, "out"), "eboot": True, "distro": "Ubuntu", "clean": False}
         try: self.cfg.update(json.load(open(SETTINGS)))
         except Exception: pass
         self.q = queue.Queue(); self.worker = None; self.stop_flag = False; self.t0 = 0
@@ -38,15 +49,15 @@ class App(tk.Tk):
         s.configure(".", background=BG, foreground=TEXT, font=FONT, bordercolor=LINE, lightcolor=LINE, darkcolor=LINE)
         s.configure("Panel.TFrame", background=PANEL)
         s.configure("TLabel", background=PANEL, foreground=TEXT)
-        s.configure("Dim.TLabel", background=PANEL, foreground=DIM, font=("Segoe UI", 9))
-        s.configure("Head.TLabel", background=BG, foreground=TEXT, font=("Segoe UI Semibold", 17))
+        s.configure("Dim.TLabel", background=PANEL, foreground=DIM, font=(UIF, 9))
+        s.configure("Head.TLabel", background=BG, foreground=TEXT, font=(UIF, 17, "bold"))
         s.configure("Sub.TLabel", background=BG, foreground=DIM)
-        s.configure("Sec.TLabel", background=PANEL, foreground=DIM, font=("Segoe UI Semibold", 9))
+        s.configure("Sec.TLabel", background=PANEL, foreground=DIM, font=(UIF, 9, "bold"))
         s.configure("TEntry", fieldbackground=FIELD, foreground=TEXT, insertcolor=TEXT, bordercolor=LINE, padding=5)
         s.map("TEntry", bordercolor=[("focus", ACCENT)])
         s.configure("TButton", background=FIELD, foreground=TEXT, padding=(10, 5), borderwidth=0)
         s.map("TButton", background=[("active", LINE), ("disabled", PANEL)], foreground=[("disabled", DIM)])
-        s.configure("Accent.TButton", background=ACCENT, foreground="#ffffff", font=("Segoe UI Semibold", 10), padding=(18, 8))
+        s.configure("Accent.TButton", background=ACCENT, foreground="#ffffff", font=(UIF, 10, "bold"), padding=(18, 8))
         s.map("Accent.TButton", background=[("active", "#4a7af0"), ("disabled", LINE)])
         s.configure("TCheckbutton", background=PANEL, foreground=TEXT, indicatorbackground=FIELD, indicatorforeground=ACCENT)
         s.map("TCheckbutton", background=[("active", PANEL)], indicatorbackground=[("selected", FIELD)])
@@ -75,9 +86,10 @@ class App(tk.Tk):
         opts = ttk.Frame(left, style="Panel.TFrame"); opts.pack(fill="x", pady=(14, 0))
         ttk.Label(opts, text="OPTIONS", style="Sec.TLabel").pack(anchor="w", pady=(0, 4))
         self.eboot = tk.BooleanVar(value=self.cfg.get("eboot", True)); self.clean = tk.BooleanVar(value=self.cfg.get("clean", False))
-        ttk.Checkbutton(opts, text="Compile the EBOOT in WSL (pspdev)", variable=self.eboot).pack(anchor="w", pady=2)
+        ttk.Checkbutton(opts, text="Compile the EBOOT (pspdev" + (" in WSL)" if IS_WIN else ")"), variable=self.eboot).pack(anchor="w", pady=2)
         ttk.Checkbutton(opts, text="Clean build (re-extract the APKs from scratch)", variable=self.clean).pack(anchor="w", pady=2)
-        dl = ttk.Frame(opts, style="Panel.TFrame"); dl.pack(fill="x", pady=(4, 0))
+        dl = ttk.Frame(opts, style="Panel.TFrame")
+        if IS_WIN: dl.pack(fill="x", pady=(4, 0))                 # macOS / Linux use the local pspdev
         ttk.Label(dl, text="WSL distro").pack(side="left")
         self.distro = tk.StringVar(value=self.cfg.get("distro", "Ubuntu")); ttk.Entry(dl, textvariable=self.distro, width=14).pack(side="left", padx=8)
 
@@ -96,9 +108,9 @@ class App(tk.Tk):
         self.rows = []
         for i, (name, _) in enumerate(Builder(self._collect(quiet=True)).steps):
             r = tk.Frame(self.step_box, bg=PANEL); r.pack(fill="x", pady=1)
-            dot = tk.Label(r, text="\u25cb", fg=DIM, bg=PANEL, font=("Segoe UI", 10), width=2); dot.pack(side="left")
+            dot = tk.Label(r, text="\u25cb", fg=DIM, bg=PANEL, font=(UIF, 10), width=2); dot.pack(side="left")
             lab = tk.Label(r, text=name, fg=DIM, bg=PANEL, font=FONT, anchor="w"); lab.pack(side="left")
-            note = tk.Label(r, text="", fg=DIM, bg=PANEL, font=("Segoe UI", 9)); note.pack(side="right")
+            note = tk.Label(r, text="", fg=DIM, bg=PANEL, font=(UIF, 9)); note.pack(side="right")
             self.rows.append((dot, lab, note))
         lf = tk.Frame(right, bg=LINE); lf.pack(fill="both", expand=True, pady=(12, 0))
         self.logw = tk.Text(lf, bg="#111317", fg="#c9cdd6", insertbackground=TEXT, font=MONO, relief="flat", wrap="none",
@@ -113,7 +125,7 @@ class App(tk.Tk):
     def _browse(self, key, kind):
         cur = self.vars[key].get(); start = os.path.dirname(cur) if cur else os.path.expanduser("~")
         if kind == "dir": p = filedialog.askdirectory(initialdir=cur or start)
-        elif kind == "exe": p = filedialog.askopenfilename(initialdir=start, filetypes=[("Programs", "*.exe"), ("All", "*.*")])
+        elif kind == "exe": p = filedialog.askopenfilename(initialdir=start, filetypes=[("Programs", "*.exe"), ("All", "*.*")] if IS_WIN else [("All", "*")])
         elif kind == "image": p = filedialog.askopenfilename(initialdir=start, filetypes=[("Images", "*.png *.jpg *.jpeg"), ("All", "*.*")])
         else: p = filedialog.askopenfilename(initialdir=start, filetypes=[("Android packages", "*.apk"), ("All", "*.*")])
         if p: self.vars[key].set(os.path.normpath(p))
@@ -123,8 +135,8 @@ class App(tk.Tk):
         if not quiet:
             for k, v in self.vars.items(): c[k] = v.get().strip() or None
             c["eboot"] = self.eboot.get(); c["clean"] = self.clean.get(); c["distro"] = self.distro.get().strip() or "Ubuntu"
-        c.setdefault("out", os.path.join(ROOT, "out")); c["out"] = c["out"] or os.path.join(ROOT, "out")
-        c["work"] = os.path.join(ROOT, "work")
+        c.setdefault("out", os.path.join(HOME, "out")); c["out"] = c["out"] or os.path.join(HOME, "out")
+        c["work"] = os.path.join(HOME, "work")
         return c
 
     def _build(self):
@@ -152,7 +164,9 @@ class App(tk.Tk):
 
     def _open(self):
         d = self._out_dir()
-        if d and os.path.isdir(d): os.startfile(d)
+        if d and os.path.isdir(d):
+            if IS_WIN: os.startfile(d)
+            else: subprocess.Popen(["open" if MAC else "xdg-open", d])
 
     def _copy(self):
         d = self._out_dir()

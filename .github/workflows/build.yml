@@ -1,0 +1,48 @@
+# Windows and macOS app builds of the rebuild kit (tool only, no game data). Run from the Actions tab or on a tag push.
+name: build apps
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: macos-latest
+            name: macos-arm64
+          - os: macos-13
+            name: macos-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller UnityPy numpy pillow pygltflib
+      - run: pyinstaller --noconfirm --distpath dist --workpath build app.spec
+      - name: smoke test (packaged pipeline script runs)
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then APP="dist/PSP Port Rebuild Kit/PSP Port Rebuild Kit.exe"; else APP="dist/PSP Port Rebuild Kit.app/Contents/MacOS/PSP Port Rebuild Kit"; fi
+          P=$(dirname "$APP")
+          INT=$(find dist -path "*pipeline/zpack.py" | head -1)
+          mkdir t && printf 'hello hello hello hello hello hello hello hello' > t/a.bin
+          "$APP" --run-script "$INT" t | tee log.txt
+          grep -q PZ1 t/a.bin
+      - name: package
+        shell: bash
+        run: |
+          cd dist
+          if [ "${{ runner.os }}" = "Windows" ]; then 7z a "../PSPPortRebuildKit-${{ matrix.name }}.zip" "PSP Port Rebuild Kit"; else ditto -c -k --keepParent "PSP Port Rebuild Kit.app" "../PSPPortRebuildKit-${{ matrix.name }}.zip"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PSPPortRebuildKit-${{ matrix.name }}
+          path: PSPPortRebuildKit-${{ matrix.name }}.zip
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: PSPPortRebuildKit-${{ matrix.name }}.zip
