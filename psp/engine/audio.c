@@ -149,7 +149,7 @@ static void mix(void *buf, unsigned int length, void *userdata) {
         int vol = vc->vol, loop = vc->loop, done = 0;
         const short *pcm = sn->pcm;
         for (unsigned int i = 0; i < length; i++) {
-            if (pos >= end) { if (loop) pos -= end; else { done = 1; break; } }
+            if (pos >= end) { if (loop) pos %= end; else { done = 1; break; } }   /* %: a sound shorter than one step never reads past its end */
             unsigned int ip = pos >> FP; int fr = pos & ((1 << FP) - 1);
             int a = pcm[ip], b = ip + 1 < n ? pcm[ip + 1] : loop ? pcm[0] : a;
             acc_buf[i] += ((a + (((b - a) * fr) >> FP)) * vol) >> 8;

@@ -57,7 +57,7 @@ void res_texture_free(Texture *t) { if (t) { free(t->blob); free(t); } }
 static Texture *tex_load(const char *path, int cache) {
     int size = 0;
     unsigned char *b = res_load_file(path, &size);
-    if (!b || size < 16 || memcmp(b, "PTEX", 4) != 0) { free(b); return NULL; }
+    if (!b || size < 16 || memcmp(b, "PTEX", 4) != 0 || 16 + *(unsigned short *)(b + 14) * 4 >= size) { free(b); return NULL; }   /* no pixels after the palette: cut short */
     Texture *t = calloc(1, sizeof *t);
     t->w = *(unsigned short *)(b + 4);  t->h = *(unsigned short *)(b + 6);
     t->sw = *(unsigned short *)(b + 8); t->sh = *(unsigned short *)(b + 10);
@@ -123,6 +123,7 @@ static Mesh *mesh_v3(unsigned char *b, int size) {
     m->nsub = *(unsigned short *)(b + 6);
     m->nvert = *(unsigned int *)(b + 8);
     m->nidx = *(unsigned int *)(b + 12);
+    if (m->nvert > (unsigned)size || m->nidx > (unsigned)size) { free(m); return NULL; }   /* damaged: the sums below could wrap */
     memcpy(m->bmin, b + 16, 12); memcpy(m->bmax, b + 28, 12);
     unsigned int flags = *(unsigned int *)(b + 40);
     memcpy(m->uvk, b + 44, 16); memcpy(m->lmk, b + 60, 16);
@@ -156,10 +157,13 @@ static Mesh *mesh_load(const char *path, const char *texdir, int reg) {
         if (reg && mesh_count < 64) meshes[mesh_count++] = m;
         return m;
     }
+    unsigned int nv = *(unsigned int *)(b + 8), ni = *(unsigned int *)(b + 12);
+    if (nv > (unsigned)size || ni > (unsigned)size ||
+        40 + *(unsigned short *)(b + 6) * sizeof(Submesh) + nv * sizeof(Vertex) + ni * 2 > (size_t)size) { free(b); return NULL; }   /* cut short */
     Mesh *m = calloc(1, sizeof *m);
     m->nsub = *(unsigned short *)(b + 6);
-    m->nvert = *(unsigned int *)(b + 8);
-    m->nidx = *(unsigned int *)(b + 12);
+    m->nvert = nv;
+    m->nidx = ni;
     memcpy(m->bmin, b + 16, 12); memcpy(m->bmax, b + 28, 12);
     m->subs = (Submesh *)(b + 40);
     m->verts = (Vertex *)(b + 40 + m->nsub * sizeof(Submesh));

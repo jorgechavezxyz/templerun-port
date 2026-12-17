@@ -29,13 +29,14 @@ int ui_init(const char *dir) {
     unsigned char *b = res_load_file(path, &size);
     if (!tex || !tex->ok || !b || size < 12 || memcmp(b, "PUIT", 4)) { free(b); return 0; }
     nframes = rd16(b + 4); nfonts = rd16(b + 6);
-    if (nframes > MAX_FRAMES || nfonts > MAX_FONTS) { free(b); return 0; }
-    const unsigned char *p = b + 12;
+    const unsigned char *p = b + 12, *end = b + size;
+    if (nframes > MAX_FRAMES || nfonts > MAX_FONTS || 12 + nframes * 36 > size) { free(b); nframes = nfonts = 0; return 0; }
     for (int i = 0; i < nframes; i++, p += 36) {
         memcpy(frames[i].name, p, 28); frames[i].name[27] = 0;
         frames[i].x = rd16(p + 28); frames[i].y = rd16(p + 30); frames[i].w = rd16(p + 32); frames[i].h = rd16(p + 34);
     }
     for (int f = 0; f < nfonts; f++) {
+        if (p + 36 > end || p + 36 + rd16(p + 28) * 16 > end) { nfonts = f; break; }   /* cut-short table: keep the fonts read so far */
         Font *ft = &fonts[f]; memset(ft->map, 0xff, sizeof ft->map);   /* -1 = no glyph */
         memcpy(ft->name, p, 28); ft->name[27] = 0;
         int ng = rd16(p + 28); ft->line = rd16(p + 30); ft->base = rd16(p + 32); p += 36;
@@ -65,7 +66,7 @@ int ui_init_extra(const char *dir, const char *base) {
     unsigned char *b = res_load_file(path, &size);
     if (!tex1 || !tex1->ok || !b || size < 12 || memcmp(b, "PUIT", 4)) { free(b); tex1 = NULL; return 0; }
     int n = rd16(b + 4); const unsigned char *p = b + 12;
-    for (int i = 0; i < n && nframes < MAX_FRAMES; i++, p += 36) {
+    for (int i = 0; i < n && nframes < MAX_FRAMES && p + 36 <= b + size; i++, p += 36) {
         Frame *f = &frames[nframes++]; memcpy(f->name, p, 28); f->name[27] = 0; f->atl = 1;
         f->x = rd16(p + 28); f->y = rd16(p + 30); f->w = rd16(p + 32); f->h = rd16(p + 34);
     }

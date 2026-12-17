@@ -21,7 +21,7 @@ int fx_init_bank(const char *dir, const char *base, int bank) {
     snprintf(path, sizeof path, "%s/%s.pfx", dir, base);
     unsigned char *b = res_load_file(path, &size);
     if (!tex || !tex->ok || !b || size < 10 || memcmp(b, "PFXT", 4)) { free(b); btex[bank] = NULL; return 0; }
-    nfr = rd16(b + 4); baw[bank] = rd16(b + 6); bah[bank] = rd16(b + 8); if (nfr > MAX_FX) nfr = MAX_FX;
+    nfr = rd16(b + 4); baw[bank] = rd16(b + 6); bah[bank] = rd16(b + 8); if (nfr > MAX_FX) nfr = MAX_FX; if (nfr > (size - 10) / 40) nfr = (size - 10) / 40;   /* cut-short table */
     btex[bank] = tex; bnfr[bank] = nfr;
     const unsigned char *p = b + 10;
     for (int i = 0; i < nfr; i++, p += 40) {

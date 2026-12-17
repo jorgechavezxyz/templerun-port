@@ -48,6 +48,8 @@ SkinMesh *res_skin(const char *path, const char *texdir) {
     m->bones = b + 112;
     m->verts = (unsigned char *)m->bones + m->nbones * sizeof(SkinBone);
     m->idx = (unsigned short *)((unsigned char *)m->verts + m->nverts * sizeof(SkinVert));
+    if (m->nverts > (unsigned)size || m->nidx > (unsigned)size || m->nbones > 255 ||
+        (size_t)((unsigned char *)(m->idx + m->nidx) - b) > (size_t)size) { free(m); free(b); return NULL; }   /* cut-short or damaged file */
     m->out = memalign(16, m->nverts * sizeof(Vertex));
     m->world = malloc(m->nbones * 16 * sizeof(float));
     m->skin = malloc(m->nbones * 16 * sizeof(float));
@@ -70,6 +72,7 @@ Anim *res_anim(const char *path) {
     a->fps = *(float *)(b + 8);
     memcpy(a->name, b + 12, 31);
     a->frames = (float *)(b + 44);
+    if (!a->nframes || !(a->fps > 0) || 44 + (size_t)a->nframes * a->nbones * 7 * sizeof(float) > (size_t)size) { free(a); free(b); return NULL; }   /* cut-short or damaged */
     a->length = (a->nframes - 1) / a->fps;
     a->blob = b; a->ok = 1;
     return a;
