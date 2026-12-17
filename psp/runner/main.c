@@ -1329,14 +1329,16 @@ static void ui_hint_w(const char *s, int w) {                /* bottom prompt ba
 }
 static void ui_hint(const char *s) { ui_hint_w(s, 480); }
 
+static void fatal_screen(const char *what, int err) {      /* a missing or damaged game file: show it for 10 s, then exit */
+    for (int f = 0; f < 600; f++) { gfx_begin(0xff000000);
+        gfx_text(2, 13, 0xffffffff, "%s", what);
+        if (err) gfx_text(2, 14, 0xffffffff, "(error %d)", err);
+        gfx_text(2, 16, 0xffffffff, "The game folder is incomplete: copy it again"); gfx_text(2, 17, 0xffffffff, "from the rebuild kit's output."); gfx_end(); }
+    gfx_wait(); sceKernelExitGame();
+}
 static void init(void) {
     int terr = tables_load("data/tables.bin");                /* death screens, objectives, path regions (tables.c) */
-    if (terr) {                                               /* the data folder is incomplete: say so instead of crashing */
-        for (int f = 0; f < 600; f++) { gfx_begin(0xff000000);
-            gfx_text(2, 14, 0xffffffff, "data/tables.bin could not be loaded (error %d).", terr);
-            gfx_text(2, 16, 0xffffffff, "Rebuild the game folder with the rebuild kit."); gfx_end(); }
-        sceKernelExitGame();
-    }
+    if (terr) fatal_screen("data/tables.bin could not be loaded", terr);   /* the data folder is incomplete: say so instead of crashing */
 #if TEST_HOOKS
     { FILE *pf = fopen("nopack.txt", "r"); if (pf) { res_no_pack = 1; fclose(pf); } }   /* test hook: keep float mesh vertices */
     { FILE *pf = fopen("packcheck.txt", "r"); if (pf) { fclose(pf);   /* test hook: every mesh/X.pmsh (v3) against meshv2/X.pmsh packed at load */
@@ -1403,7 +1405,7 @@ static void init(void) {
     FILE *tf = fopen("tut.txt", "r"); if (tf) { int v = 0; tut_force = 1; if (fscanf(tf, "%d", &v) == 1 && v >= 0 && v <= 5) tut_start_id = v; fclose(tf); }
     FILE *wf = fopen("wings.txt", "r"); if (wf) { wing_count = 3; fclose(wf); }   /* test hook */
 #endif
-    if (!skin) { engine_quit(); return; }
+    if (!skin) fatal_screen("chars/guy (the runner) could not be loaded", 0);
     tut_begin();
     reset_game();
     if (view == 'p') { paused = 1; pause_sel = 0; pause_confirm = 0; }
@@ -1471,7 +1473,8 @@ static void pick_death(int type) {
             if (!strcmp(death_entries[i].type, want) && death_entries[i].character == ch) cands[n++] = i;
         if (n) {
             death_pick_idx = cands[rnd() % n];
-            death_cap_idx = (int)(rnd() % (unsigned)death_entries[death_pick_idx].ncap);
+            int nc = death_entries[death_pick_idx].ncap;
+            death_cap_idx = nc > 0 ? (int)(rnd() % (unsigned)nc) : 0;
             return;
         }
     }
@@ -3150,7 +3153,7 @@ static void render_(float alpha) {
                 sceGuEnable(GU_DEPTH_TEST);
             }
             /* wrap the caption to 26 characters per line, at most 4 lines */
-            const char *cap = de->caps[death_cap_idx];
+            const char *cap = de->ncap > 0 ? de->caps[death_cap_idx] : "";
             if (ui_ready()) ui_text_wrap(F_WHITE, 14, 180, 450, 14, 0.42f, COL_CREAM, cap);   /* below the score block */
             else {
             char line[40] = "", word[40]; int ll = 0, row = 19, lines = 0;
@@ -3267,7 +3270,7 @@ static void run_save(void) {
 }
 static int run_load(void) {
     FILE *f = fopen("run.sav", "rb"); if (!f) return 0;         /* 1 resumed, 0 no saved run, -1 unusable file */
-    unsigned magic = 0; int nv = 0, sz = 0, ok = 1;
+    unsigned magic = 0; int nv = 0, sz = 0, ok = 1, keep_char = char_active;
     static unsigned char tmp[sizeof scn > sizeof(Node) * MAXNODES ? sizeof scn : sizeof(Node) * MAXNODES];
     const int want = sizeof run_vars / sizeof run_vars[0];
     if (fread(&magic, 4, 1, f) != 1 || fread(&nv, 4, 1, f) != 1 || fread(&sz, 4, 1, f) != 1 || magic != RUN_MAGIC || nv != want || sz != (int)sizeof(Node)) ok = 0;
@@ -3284,7 +3287,15 @@ static int run_load(void) {
         for (int i = 0; i < MAXNODES; i++) for (int d = 0; d < 5; d++) nodes[i].nb[d] = run_ptr((int)(intptr_t)nodes[i].nb[d]);
         root = run_ptr(ix[0]); last_turn = run_ptr(ix[1]); snap_node = run_ptr(ix[2]);
         if (!root) ok = 0;
+        /* a file with the right sizes can still hold bad values (damaged card, older build): check every value that indexes a
+         * table, so a bad run.sav starts a fresh run instead of reading past the arrays */
+        if (char_active < 0 || char_active > 6 || !(char_owned >> char_active & 1)) ok = 0;
+        if (P.heading < 0 || P.heading > 3 || root_origin < 0 || root_origin > 4 || P.dead) ok = 0;
+        for (int i = 0; ok && i < MAXNODES; i++)
+            if (nodes[i].used && (nodes[i].piece < 0 || nodes[i].piece >= path_piece_count || nodes[i].piece >= 128)) ok = 0;
+        for (int i = 0; ok && i < NSCN; i++) if (scn[i].variant < 0 || scn[i].variant >= SV_COUNT) ok = 0;
     }
+    if (!ok) char_active = keep_char;                         /* reset_game (the caller) rebuilds the rest */
     fclose(f);
     { char cwd[96]; if (getcwd(cwd, sizeof cwd)) { char pth[128]; snprintf(pth, sizeof pth, "%s/run.sav", cwd); sceIoRemove(pth); } }   /* SavedGame.DeleteSavedGame: one resume only */
     return ok ? 1 : -1;
