@@ -12,6 +12,11 @@ for opt in ("fmod_toolkit", "texture2ddecoder", "etcpak", "astc_encoder", "fsb5"
         d, b, h = collect_all(opt); datas += d; binaries += b; hidden += h
     except Exception:
         pass
+import importlib.util
+for pkg in ("fmod_toolkit", "pyfmodex"):                     # ship whole package folders (fmod_toolkit carries fmod.dll / .dylib)
+    spec = importlib.util.find_spec(pkg)
+    if spec and spec.submodule_search_locations:
+        datas.append((list(spec.submodule_search_locations)[0], pkg)); hidden.append(pkg)
 a = Analysis(["kit/rebuild_gui.pyw"], pathex=[os.path.join(root, "kit"), os.path.join(root, "pipeline")], datas=datas,
              binaries=binaries, hiddenimports=hidden + ["rebuild", "tkinter"], excludes=["matplotlib", "scipy", "pandas"])
 pyz = PYZ(a.pure)
