@@ -7,20 +7,19 @@ the APKs you supply.
 
 ## APK files needed
 
-Two APKs are required, one is optional. They must be single `.apk` files (not `.xapk` / `.apkm` split bundles). The
+Two APKs are required. They must be single `.apk` files (not `.xapk` / `.apkm` split bundles). The
 build is verified against these exact files; the SHA-256 lets you check yours is the same.
 
 | | Version (code) | File it was tested with | Size | SHA-256 |
 | --- | --- | --- | --- | --- |
 | **Required** | 1.0.8 (11), armeabi-v7a | `com.imangi.templerun_1.0.8-11_minAPI7(armeabi-v7a)(nodpi)_apkmirror.com.apk` | 24,449,845 | `299edd4764c38bfc1fbe790fa0aedbb655ef8929d82706a245be88be634aca19` |
 | **Required** | 1.6.2 (13), armeabi-v7a + x86 | `com.imangi.templerun_1.6.2-13_minAPI9(armeabi-v7a,x86)(nodpi)_apkmirror.com.apk` | 34,968,777 | `d49654b957e6c559a6f6996a528b50628b1013bb42dbb513b4956ecbe595a9ec` |
-| Optional | 1.9.6 (25), armeabi-v7a + x86 | `com.imangi.templerun_1.9.6-25_minAPI14(armeabi-v7a,x86)(nodpi)_apkmirror.com.apk` | 44,696,680 | `74133def99f304f58f584e417d9ccdfd6fbebf1e07e0e4089bd532c9d056c1d3` |
 
 What each one supplies:
 - **1.0.8**: the world (meshes, textures, lightmaps, water), menus, HUD, effects, title screen, sounds, music, death
   screens, objectives, path layout, the Conquistador rig and the monster.
-- **1.6.2**: the seven playable characters and the Glitch objective (not registered in 1.0.8).
-- **1.9.6** (optional): a sharper launcher idol for the XMB icon; without it the 1.0.8 icon is used.
+- **1.6.2**: the seven playable characters, the Glitch objective (not registered in 1.0.8) and the launcher idol used
+  in the XMB icon.
 
 Why two: later versions re-encode the world textures and change the mesh data, so a build from 1.6.x alone would look
 slightly different (tested: only 1 of 110 world meshes and 24 of 66 world textures came out identical). 1.0.8 keeps the
@@ -40,7 +39,6 @@ To check a file: `certutil -hashfile <file.apk> SHA256` (Windows) or `shasum -a 
 4. Fill in the window:
    - **Base APK (1.0.8)**: the 1.0.8 file.
    - **Characters APK (1.6.x)**: the 1.6.2 file.
-   - **Icon APK (1.9.6)**: optional, the 1.9.6 file.
    - **XMB background**: optional, any screenshot (it is scaled and cropped to 480x272); otherwise a plain logo card.
    - **Output folder**: where the game folder is written (default `PSPPortRebuildKit/out` in your home folder).
 5. Press **Build**. Each step turns green as it finishes; the first build takes several minutes (the Unity extraction is
@@ -58,7 +56,7 @@ The work folder (`PSPPortRebuildKit/work`) holds the extracted APKs between buil
 pip install UnityPy numpy pillow pygltflib     # Python 3.12
 python kit/fetch_tools.py                      # once: downloads the pinned AssetRipper into tools/
 python kit/rebuild_gui.pyw                     # the UI, or the command line:
-python kit/rebuild.py --apk108 <1.0.8.apk> --apk16 <1.6.2.apk> [--apk196 <1.9.6.apk>] [--pic1 shot.png] [--clean]
+python kit/rebuild.py --apk108 <1.0.8.apk> --apk16 <1.6.2.apk> [--pic1 shot.png] [--clean]
 ```
 
 ## What is bundled

@@ -25,8 +25,7 @@ FONT, MONO = (UIF, 10 if IS_WIN else 12), (("Cascadia Mono", 9) if IS_WIN else (
 
 FIELDS = [   # key, label, kind, required, hint
     ("apk108", "Base APK (1.0.8)", "file", True, "world, menus, sounds, data"),
-    ("apk16", "Characters APK (1.6.x)", "file", True, "the seven runners, the Glitch objective"),
-    ("apk196", "Icon APK (1.9.6)", "file", False, "optional: sharper XMB icon"),
+    ("apk16", "Characters APK (1.6.x)", "file", True, "the seven runners, the Glitch objective, the icon"),
     ("pic1", "XMB background", "image", False, "optional: a screenshot of the port"),
     ("out", "Output folder", "dir", True, "gets PSP/GAME/TEMPLERUN"),
 ]
@@ -39,7 +38,7 @@ class App(tk.Tk):
         self.cfg = {"out": os.path.join(HOME, "out"), "clean": False}
         try: self.cfg.update(json.load(open(SETTINGS)))
         except Exception: pass
-        self.cfg.pop("assetripper", None)                        # always the bundled copy
+        self.cfg.pop("assetripper", None); self.cfg.pop("apk196", None)   # bundled AssetRipper; 1.9.6 no longer used
         self.q = queue.Queue(); self.worker = None; self.stop_flag = False; self.t0 = 0
         self._style(); self._layout(); self.after(60, self._pump)
 

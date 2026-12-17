@@ -1,4 +1,4 @@
-"""PSP XMB art: ICON0.PNG (144x80) from the original app icon (1.9.6 APK, same idol as 1.0.8 but 192 px) and the
+"""PSP XMB art: ICON0.PNG (144x80) from the original app icon (1.6.2 APK, 192 px) and the
 title-atlas logo; PIC1.PNG (480x272) from a port capture of the start temple. Output: psp/runner/ICON0.PNG, PIC1.PNG and
 a copy of ICON0 in psp/runner/ui/icon0.png for the save data (sceUtilitySavedata icon0FileData)."""
 import sys, io, glob, zipfile, os
@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 sys.path.insert(0, os.path.dirname(__file__)); import tex2psp
 APKS = r"C:/Users/Jorge Chavez/Downloads/temple run apks"
 root = os.path.join(os.path.dirname(__file__), "..")
-apk = zipfile.ZipFile(glob.glob(APKS + "/*1.9.6*.apk")[0])
+apk = zipfile.ZipFile(glob.glob(APKS + "/*1.6.2*.apk")[0])
 idol = Image.open(io.BytesIO(apk.read("res/drawable-xxxhdpi-v4/app_icon.png"))).convert("RGBA")
 atlas = tex2psp.decode(os.path.join(root, "psp/out/PSP/GAME/runner/title/title.ptex")).convert("RGBA")
 logo = atlas.crop((0, 0, 256, 136)); logo = logo.crop(logo.getbbox())

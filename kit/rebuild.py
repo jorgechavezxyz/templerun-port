@@ -4,7 +4,7 @@ Takes the APKs you own, extracts their assets with AssetRipper, runs every conve
 first used, checks each output against recipe/expected.json (hashes of the verified build), packs, and compiles the EBOOT
 in WSL (pspdev). The repo holds code and recipes only; every game asset comes from your APKs at build time.
 
-CLI:  python kit/rebuild.py --apk108 <1.0.8 apk> --apk16 <1.6.x apk> [--apk196 <1.9.6 apk>]
+CLI:  python kit/rebuild.py --apk108 <1.0.8 apk> --apk16 <1.6.x apk>
                             [--out <dir>] [--work <dir>] [--pic1 <png>] [--clean]
 The UI (kit/rebuild_gui.pyw) drives the same Builder.
 """
@@ -246,12 +246,11 @@ class Builder:
         title = tex2psp.decode(self.p("title", "title.ptex")).convert("RGBA")
         logo = title.crop((0, 0, 256, 136)); logo = logo.crop(logo.getbbox())
         idol = None
-        if self.c.get("apk196") and os.path.isfile(self.c["apk196"]):
-            with zipfile.ZipFile(self.c["apk196"]) as z:
-                names = [n for n in z.namelist() if n.endswith("app_icon.png")]
-                best = max(names, key=lambda n: Image.open(io.BytesIO(z.read(n))).size[0]) if names else None
-                if best: idol = Image.open(io.BytesIO(z.read(best))).convert("RGBA")
-        if idol is None:                                         # fall back to the 1.0.8 launcher icon
+        with zipfile.ZipFile(self.c["apk16"]) as z:              # the 1.6.x launcher icon (192 px)
+            names = [n for n in z.namelist() if n.startswith("res/drawable") and n.endswith("app_icon.png")]
+            best = max(names, key=lambda n: Image.open(io.BytesIO(z.read(n))).size[0]) if names else None
+            if best: idol = Image.open(io.BytesIO(z.read(best))).convert("RGBA")
+        if idol is None:                                         # fall back to the 1.0.8 launcher icon (72 px)
             with zipfile.ZipFile(self.c["apk108"]) as z:
                 names = [n for n in z.namelist() if n.startswith("res/drawable") and n.endswith(".png") and "icon" in n]
                 if names: idol = Image.open(io.BytesIO(z.read(max(names, key=lambda n: z.getinfo(n).file_size)))).convert("RGBA")
@@ -298,12 +297,12 @@ class Builder:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--apk108", required=True); ap.add_argument("--apk16", required=True); ap.add_argument("--apk196")
+    ap.add_argument("--apk108", required=True); ap.add_argument("--apk16", required=True)
     ap.add_argument("--assetripper", help="default: the bundled tools/AssetRipper"); ap.add_argument("--pic1")
     ap.add_argument("--out", default=os.path.join(HOME, "out")); ap.add_argument("--work", default=os.path.join(HOME, "work"))
     ap.add_argument("--clean", action="store_true")
     a = ap.parse_args()
-    cfg = dict(apk108=a.apk108, apk16=a.apk16, apk196=a.apk196, assetripper=a.assetripper, pic1=a.pic1, out=a.out, work=a.work,
+    cfg = dict(apk108=a.apk108, apk16=a.apk16, assetripper=a.assetripper, pic1=a.pic1, out=a.out, work=a.work,
                clean=a.clean)
     try:
         print("\nDone:", Builder(cfg).run())
