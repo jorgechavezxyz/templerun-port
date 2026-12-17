@@ -8,6 +8,6 @@ typedef struct {
     int ncap;                      /* caption count */
     const char **caps;             /* caption texts */
 } DeathEntry;
-extern const DeathEntry death_entries[];
-extern const int death_entry_count;
+extern const DeathEntry *death_entries;       /* loaded from data/tables.bin (tables.c) */
+extern int death_entry_count;
 #endif

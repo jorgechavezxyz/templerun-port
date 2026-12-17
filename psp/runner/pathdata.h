@@ -8,6 +8,7 @@ typedef struct {
     unsigned char obst, jump, slide, kill;   /* Obstacle component flags (obst = has one) */
 } PathRegion;
 typedef struct { const char *name; int nreg; const PathRegion *reg; } PathPiece;
-extern const PathPiece path_pieces[];
-extern const int path_piece_count;
+extern const PathPiece *path_pieces;         /* loaded from data/tables.bin (tables.c) */
+extern int path_piece_count;
+int tables_load(const char *path);           /* 0 = ok */
 #endif

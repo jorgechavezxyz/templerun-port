@@ -17,19 +17,20 @@ Other versions use a different Unity build and asset layout and are not supporte
 
 ## Requirements
 
-- [AssetRipper](https://github.com/AssetRipper/AssetRipper) (the free GUI build; the kit runs it headless)
-- [pspdev](https://github.com/pspdev/pspdev) to compile the EBOOT
-  - Windows: inside WSL (Ubuntu by default), with `/etc/profile.d/pspdev.sh` or `/usr/local/pspdev`
-  - macOS: installed locally (`$PSPDEV`, default `/usr/local/pspdev`)
-  - optional: untick **Compile the EBOOT** to build only the game data
-- When running from source: Python 3.12 with `pip install UnityPy numpy pillow pygltflib` (the packaged apps include these)
+None beyond the two APKs: the desktop apps include everything else.
+- **AssetRipper 2.0.0** (GPL-3.0, [AssetRipper/AssetRipper](https://github.com/AssetRipper/AssetRipper)) is bundled and run
+  in the background for the Unity extraction; its license ships next to it (`tools/AssetRipper`).
+- **The PSP program** is precompiled (`prebuilt/`): the APK-derived tables live in `data/tables.bin` instead of the
+  EBOOT, so one build of the code serves everyone, and the kit packs `EBOOT.PBP` itself. No PSP toolchain, no WSL.
+- Running from source instead: Python 3.12 with `pip install UnityPy numpy pillow pygltflib`, then
+  `python kit/fetch_tools.py` once to download AssetRipper.
 
 ## Usage
 
 1. Download the app for your system from Releases (Windows, macOS Apple Silicon, macOS Intel) and unzip it.
    On macOS, right-click the app and choose **Open** the first time (it is unsigned).
-2. Pick the 1.0.8 and 1.6.x APKs, the AssetRipper executable and an output folder. Optionally add the 1.9.6 APK and a
-   480x272 screenshot for the XMB background.
+2. Pick the 1.0.8 and 1.6.x APKs and an output folder. Optionally add the 1.9.6 APK and a 480x272 screenshot for the
+   XMB background.
 3. Press **Build**. Progress is shown per step; the first build takes several minutes (AssetRipper is the slow part,
    later builds reuse its export unless **Clean build** is ticked).
 4. **Copy to Memory Stick...** copies the result to `PSP/GAME/TEMPLERUN` on a card (an existing save is kept), or copy
@@ -39,7 +40,8 @@ From source:
 
 ```
 python kit/rebuild_gui.pyw          # the UI
-python kit/rebuild.py --apk108 <1.0.8.apk> --apk16 <1.6.x.apk> --assetripper <AssetRipper> [--apk196 <1.9.6.apk>] [--pic1 shot.png] [--no-eboot] [--clean]
+python kit/fetch_tools.py            # once: downloads the pinned AssetRipper into tools/
+python kit/rebuild.py --apk108 <1.0.8.apk> --apk16 <1.6.x.apk> [--apk196 <1.9.6.apk>] [--pic1 shot.png] [--clean]
 ```
 
 ## How it works
@@ -56,22 +58,23 @@ converters (`pipeline/`) that turn the Unity assets into compact PSP formats. A 
    4/8-bit palette, swizzled, optional mip levels) at sizes chosen per texture to fit the PSP's memory.
 3. **UI**: menu, HUD, effect, pickup and store art is packed into atlases with lookup tables; the title screen is
    assembled from the main-menu atlas.
-4. **Game data**: death screens, objectives and the path-piece layout are generated as C tables from the Unity text
-   assets, scripts and prefabs, then compiled into the EBOOT.
+4. **Game data**: death screens, objectives and the path-piece layout are read from the Unity text assets, scripts and
+   prefabs into `data/tables.bin`, which the engine loads at start-up.
 5. **Characters**: skinned meshes and their animation clips are baked to a bone/keyframe format for each runner and the
    monster.
 6. **Audio**: sound effects become mono 16-bit PCM at their native rate; the music tracks are kept as MP3.
-7. **Verify**: every output file is hashed against `recipe/expected.json` (a known-good build); the log reports how many
-   match.
+7. **Verify**: every output file is hashed against `recipe/expected.json` (a known-good build, 282 files); the log
+   reports how many match.
 8. **Pack**: files are zlib-compressed where that saves space (the engine inflates them on load), the XMB icons are made,
-   the EBOOT is compiled with `make RELEASE=1`, and the output folder is assembled.
+   and `EBOOT.PBP` is packed from the precompiled program, `PARAM.SFO` and the icons.
 
 ## Layout
 
 ```
-kit/        rebuild.py (build driver), rebuild_gui.pyw (desktop UI)
+kit/        rebuild.py (build driver), rebuild_gui.pyw (desktop UI), pbp.py (EBOOT packer), fetch_tools.py (AssetRipper)
 pipeline/   the converters (each usable on its own, see its docstring)
 psp/        engine and runner source
+prebuilt/   the compiled program (DATA.PSP, PARAM.SFO); after changing psp/, refresh it with scripts/build_core.sh
 recipe/     textures.json (per-texture settings), content.json (mesh / sound lists), expected.json (reference hashes)
 app.spec    PyInstaller spec for the desktop apps
 ```

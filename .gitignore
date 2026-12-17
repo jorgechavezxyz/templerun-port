@@ -18,5 +18,7 @@ __pycache__/
 *.mp3
 psp/runner/deathdata.c
 psp/runner/objdata.c
-psp/runner/objdata.h
 psp/runner/pathdata.c
+tools/
+!prebuilt/
+!prebuilt/*

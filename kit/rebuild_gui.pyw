@@ -27,7 +27,6 @@ FIELDS = [   # key, label, kind, required, hint
     ("apk108", "Base APK (1.0.8)", "file", True, "world, menus, sounds, data"),
     ("apk16", "Characters APK (1.6.x)", "file", True, "the seven runners, the Glitch objective"),
     ("apk196", "Icon APK (1.9.6)", "file", False, "optional: sharper XMB icon"),
-    ("assetripper", "AssetRipper", "exe", True, "AssetRipper.GUI.Free" + (".exe" if sys.platform == "win32" else "")),
     ("pic1", "XMB background", "image", False, "optional: a screenshot of the port"),
     ("out", "Output folder", "dir", True, "gets PSP/GAME/TEMPLERUN"),
 ]
@@ -37,9 +36,10 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("PSP Port Rebuild Kit"); self.configure(bg=BG); self.geometry("1020x700"); self.minsize(900, 600)
-        self.cfg = {"out": os.path.join(HOME, "out"), "eboot": True, "distro": "Ubuntu", "clean": False}
+        self.cfg = {"out": os.path.join(HOME, "out"), "clean": False}
         try: self.cfg.update(json.load(open(SETTINGS)))
         except Exception: pass
+        self.cfg.pop("assetripper", None)                        # always the bundled copy
         self.q = queue.Queue(); self.worker = None; self.stop_flag = False; self.t0 = 0
         self._style(); self._layout(); self.after(60, self._pump)
 
@@ -85,13 +85,9 @@ class App(tk.Tk):
             ttk.Button(line, text="Browse", command=lambda k=key, t=kind: self._browse(k, t)).pack(side="left", padx=(6, 0))
         opts = ttk.Frame(left, style="Panel.TFrame"); opts.pack(fill="x", pady=(14, 0))
         ttk.Label(opts, text="OPTIONS", style="Sec.TLabel").pack(anchor="w", pady=(0, 4))
-        self.eboot = tk.BooleanVar(value=self.cfg.get("eboot", True)); self.clean = tk.BooleanVar(value=self.cfg.get("clean", False))
-        ttk.Checkbutton(opts, text="Compile the EBOOT (pspdev" + (" in WSL)" if IS_WIN else ")"), variable=self.eboot).pack(anchor="w", pady=2)
+        self.clean = tk.BooleanVar(value=self.cfg.get("clean", False))
         ttk.Checkbutton(opts, text="Clean build (re-extract the APKs from scratch)", variable=self.clean).pack(anchor="w", pady=2)
-        dl = ttk.Frame(opts, style="Panel.TFrame")
-        if IS_WIN: dl.pack(fill="x", pady=(4, 0))                 # macOS / Linux use the local pspdev
-        ttk.Label(dl, text="WSL distro").pack(side="left")
-        self.distro = tk.StringVar(value=self.cfg.get("distro", "Ubuntu")); ttk.Entry(dl, textvariable=self.distro, width=14).pack(side="left", padx=8)
+
 
         acts = ttk.Frame(left, style="Panel.TFrame"); acts.pack(fill="x", side="bottom", pady=(16, 0))
         self.build_btn = ttk.Button(acts, text="Build", style="Accent.TButton", command=self._build); self.build_btn.pack(side="left")
@@ -134,7 +130,7 @@ class App(tk.Tk):
         c = dict(self.cfg)
         if not quiet:
             for k, v in self.vars.items(): c[k] = v.get().strip() or None
-            c["eboot"] = self.eboot.get(); c["clean"] = self.clean.get(); c["distro"] = self.distro.get().strip() or "Ubuntu"
+            c["clean"] = self.clean.get()
         c.setdefault("out", os.path.join(HOME, "out")); c["out"] = c["out"] or os.path.join(HOME, "out")
         c["work"] = os.path.join(HOME, "work")
         return c

@@ -4,8 +4,8 @@ Takes the APKs you own, extracts their assets with AssetRipper, runs every conve
 first used, checks each output against recipe/expected.json (hashes of the verified build), packs, and compiles the EBOOT
 in WSL (pspdev). The repo holds code and recipes only; every game asset comes from your APKs at build time.
 
-CLI:  python kit/rebuild.py --apk108 <1.0.8 apk> --apk16 <1.6.x apk> [--apk196 <1.9.6 apk>] --assetripper <exe>
-                            [--out <dir>] [--work <dir>] [--pic1 <png>] [--no-eboot] [--wsl-distro Ubuntu]
+CLI:  python kit/rebuild.py --apk108 <1.0.8 apk> --apk16 <1.6.x apk> [--apk196 <1.9.6 apk>]
+                            [--out <dir>] [--work <dir>] [--pic1 <png>] [--clean]
 The UI (kit/rebuild_gui.pyw) drives the same Builder.
 """
 import argparse, glob, hashlib, io, json, os, shutil, socket, subprocess, sys, time, urllib.parse, urllib.request, zipfile
@@ -18,7 +18,7 @@ IS_WIN = sys.platform == "win32"
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PIPE = os.path.join(ROOT, "pipeline")
 RECIPE = os.path.join(ROOT, "recipe")
-sys.path.insert(0, PIPE)
+sys.path.insert(0, PIPE); sys.path.insert(0, KIT)
 
 UI_FILES = ("ui.ptex", "ui.tbl", "store.ptex", "hud.ptex", "hud.tbl", "fx.ptex", "fx.pfx", "pk.ptex", "pk.pfx")
 
@@ -31,10 +31,12 @@ class Builder:
     """Each step is a method; run() calls them in order. log(text) and step(index, state) are UI callbacks."""
 
     def __init__(self, cfg, log=print, step=lambda i, s, note="": None, stop=lambda: False):
+        cfg = dict(cfg)
+        if not cfg.get("assetripper"):                           # the bundled copy (tools/AssetRipper, see kit/fetch_tools.py)
+            import fetch_tools; cfg["assetripper"] = fetch_tools.find(os.path.join(ROOT, "tools", "AssetRipper"))
         self.c = cfg; self.log = log; self.on_step = step; self.stop = stop
         self.work = os.path.abspath(cfg["work"]); self.out = os.path.abspath(cfg["out"])
         self.stage = os.path.join(self.work, "stage")                # becomes PSP/GAME/<folder>
-        self.gen = os.path.join(self.work, "gen")                    # generated C data for the runner
         self.steps = [
             ("Check tools and inputs", self.s_check),
             ("Unpack APKs", self.s_unpack),
@@ -48,7 +50,7 @@ class Builder:
             ("Verify against the recorded build", self.s_verify),
             ("Pack (lossless zlib)", self.s_pack),
             ("Icons", self.s_icons),
-            ("Compile EBOOT (WSL pspdev)", self.s_eboot),
+            ("EBOOT", self.s_eboot),
             ("Assemble output", self.s_output),
         ]
         self.verify_note = ""
@@ -90,17 +92,16 @@ class Builder:
             self.on_step(i, "skip" if note == "skipped" else "done", note or f"{time.time() - t:.0f}s")
         return self.verify_note
 
-    def shell(self, cmd):
-        """bash with pspdev on PATH: WSL on Windows, the local shell on macOS / Linux."""
-        env = '. /etc/profile.d/pspdev.sh 2>/dev/null; export PSPDEV="${PSPDEV:-/usr/local/pspdev}"; export PATH="$PSPDEV/bin:$PATH"; '
-        argv = (["wsl.exe", "-d", self.c.get("distro", "Ubuntu"), "-u", "root", "-e", "bash", "-c", env + cmd] if IS_WIN
-                else ["bash", "-lc", env + cmd])
-        return subprocess.run(argv, capture_output=True, text=True, creationflags=NOWIN)
-
     # ------------------------------------------------------------------ steps
     def s_check(self):
-        for k, what in (("apk108", "1.0.8 APK"), ("apk16", "1.6.x APK"), ("assetripper", "AssetRipper")):
+        for k, what in (("apk108", "1.0.8 APK"), ("apk16", "1.6.x APK")):
             if not self.c.get(k) or not os.path.isfile(self.c[k]): raise BuildError(f"{what} not set or missing: {self.c.get(k)}")
+        if not self.c.get("assetripper") or not os.path.isfile(self.c["assetripper"]):
+            raise BuildError("AssetRipper is missing from tools/AssetRipper (run: python kit/fetch_tools.py)")
+        if sys.platform == "darwin":                              # unsigned download inside the app: clear quarantine, keep it executable
+            d = os.path.dirname(self.c["assetripper"])
+            subprocess.run(["xattr", "-dr", "com.apple.quarantine", d], capture_output=True)
+            os.chmod(self.c["assetripper"], 0o755)
         missing = []
         for mod in ("UnityPy", "numpy", "PIL", "pygltflib"):
             try: __import__(mod)
@@ -109,11 +110,8 @@ class Builder:
         for k in ("apk108", "apk16"):
             with zipfile.ZipFile(self.c[k]) as z:
                 if not any(n.startswith("assets/bin/Data/") for n in z.namelist()): raise BuildError(f"{self.c[k]} has no Unity data")
-        if self.c.get("eboot", True):
-            r = self.shell("command -v psp-gcc")
-            if "psp-gcc" not in r.stdout: raise BuildError("pspdev not found (" + ("WSL " + self.c.get("distro", "Ubuntu") if IS_WIN else
-                                                         "set PSPDEV or install it to /usr/local/pspdev") + "). Install it, or untick 'Compile EBOOT'.")
-            self.log("    pspdev: " + r.stdout.strip())
+        for f in ("DATA.PSP", "PARAM.SFO"):
+            if not os.path.isfile(os.path.join(ROOT, "prebuilt", f)): raise BuildError(f"prebuilt/{f} missing (the app ships it)")
         self.log("    inputs OK")
 
     def s_unpack(self):
@@ -199,13 +197,11 @@ class Builder:
         shutil.copy(self.p("title", "title.ptex"), o)
 
     def s_data(self):
-        exp = self.p("ar108", "ExportedProject", "Assets"); os.makedirs(self.gen, exist_ok=True)
+        exp = self.p("ar108", "ExportedProject", "Assets")
         da = self.p("deathsrc"); os.makedirs(da, exist_ok=True)
         for f in ("ImageData.txt", "Strings.txt"): shutil.copy(os.path.join(exp, "Resources", f), da)
-        self.run_py("death2psp.py", da, os.path.join(self.gen, "deathdata.c"))
-        self.run_py("objectives2psp.py", self.find_one(exp, "RecordManager.cs"), os.path.join(self.gen, "objdata.c"),
-                    "--extra", self.find_one(self.p("ar16"), "RecordManager.cs"))
-        self.run_py("path2psp.py", os.path.join(exp, "Resources", "prefabs", "temple", "walls"), os.path.join(self.gen, "pathdata.c"))
+        self.run_py("tables2bin.py", da, self.find_one(exp, "RecordManager.cs"), self.find_one(self.p("ar16"), "RecordManager.cs"),
+                    os.path.join(exp, "Resources", "prefabs", "temple", "walls"), os.path.join(self.stage, "data", "tables.bin"))
 
     def s_chars(self):
         d108 = self.p("apk108", "assets", "bin", "Data")
@@ -283,18 +279,13 @@ class Builder:
         self.log("    ICON0.PNG 144x80, PIC1.PNG 480x272" + ("" if idol is not None else " (no launcher icon found)"))
 
     def s_eboot(self):
-        if not self.c.get("eboot", True): return "skipped"
-        b = self.p("build"); shutil.rmtree(b, ignore_errors=True)
-        shutil.copytree(os.path.join(ROOT, "psp"), os.path.join(b, "psp"))
-        r = os.path.join(b, "psp", "runner")
-        for f in os.listdir(self.gen): shutil.copy(os.path.join(self.gen, f), r)
-        for f in ("ICON0.PNG", "PIC1.PNG"): shutil.copy(self.p("icons", f), r)
-        wr = ("/mnt/" + r[0].lower() + r[2:].replace("\\", "/")) if IS_WIN else r
-        self.log("$ make RELEASE=1" + (" (WSL)" if IS_WIN else ""))
-        p = self.shell(f"cd '{wr}' && make RELEASE=1 2>&1 | grep -E 'error|warning: impl|\\*\\*\\*' -A3; ls -la EBOOT.PBP")
-        for line in (p.stdout + p.stderr).splitlines(): self.log("    " + line)
-        if not os.path.exists(os.path.join(r, "EBOOT.PBP")): raise BuildError("EBOOT.PBP was not produced (see log)")
-        shutil.copy(os.path.join(r, "EBOOT.PBP"), os.path.join(self.stage, "EBOOT.PBP"))
+        """The game program is the same for every build (prebuilt/, compiled from psp/ by CI); only the icons come from the
+        APKs, so the EBOOT is packed here, as pack-pbp would."""
+        import pbp
+        rd = lambda *a: open(os.path.join(*a), "rb").read()
+        e = pbp.pack(rd(ROOT, "prebuilt", "PARAM.SFO"), rd(ROOT, "prebuilt", "DATA.PSP"), rd(self.p("icons", "ICON0.PNG")), rd(self.p("icons", "PIC1.PNG")))
+        open(os.path.join(self.stage, "EBOOT.PBP"), "wb").write(e)
+        self.log(f"    EBOOT.PBP {len(e) // 1024} KB")
 
     def s_output(self):
         dst = os.path.join(self.out, "PSP", "GAME", self.c.get("folder", "TEMPLERUN"))
@@ -308,12 +299,12 @@ class Builder:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apk108", required=True); ap.add_argument("--apk16", required=True); ap.add_argument("--apk196")
-    ap.add_argument("--assetripper", required=True); ap.add_argument("--pic1")
+    ap.add_argument("--assetripper", help="default: the bundled tools/AssetRipper"); ap.add_argument("--pic1")
     ap.add_argument("--out", default=os.path.join(HOME, "out")); ap.add_argument("--work", default=os.path.join(HOME, "work"))
-    ap.add_argument("--no-eboot", action="store_true"); ap.add_argument("--wsl-distro", default="Ubuntu"); ap.add_argument("--clean", action="store_true")
+    ap.add_argument("--clean", action="store_true")
     a = ap.parse_args()
     cfg = dict(apk108=a.apk108, apk16=a.apk16, apk196=a.apk196, assetripper=a.assetripper, pic1=a.pic1, out=a.out, work=a.work,
-               eboot=not a.no_eboot, distro=a.wsl_distro, clean=a.clean)
+               clean=a.clean)
     try:
         print("\nDone:", Builder(cfg).run())
     except BuildError as e:

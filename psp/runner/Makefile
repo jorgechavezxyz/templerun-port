@@ -1,5 +1,5 @@
 TARGET = runner
-OBJS = main.o pathdata.o deathdata.o objdata.o ../engine/core.o ../engine/gfx.o ../engine/res.o ../engine/audio.o ../engine/skin.o ../engine/ui.o ../engine/fx.o
+OBJS = main.o tables.o ../engine/core.o ../engine/gfx.o ../engine/res.o ../engine/audio.o ../engine/skin.o ../engine/ui.o ../engine/fx.o
 
 CFLAGS = -O2 -G0 -Wall -g -I../engine
 ifeq ($(RELEASE),1)

@@ -25,6 +25,11 @@ jobs:
           python-version: "3.12"
           architecture: ${{ matrix.arch || '' }}
       - run: pip install pyinstaller UnityPy numpy pillow pygltflib
+      - name: bundle AssetRipper (the pinned version, for this platform)
+        shell: bash
+        run: |
+          case "${{ matrix.name }}" in windows) P=win_x64;; macos-arm64) P=mac_arm64;; macos-x64) P=mac_x64;; esac
+          python kit/fetch_tools.py --platform $P
       - run: pyinstaller --noconfirm --distpath dist --workpath build app.spec
       - name: smoke test (packaged pipeline script runs)
         shell: bash

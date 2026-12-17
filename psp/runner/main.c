@@ -1271,6 +1271,13 @@ static void ui_hint_w(const char *s, int w) {                /* bottom prompt ba
 static void ui_hint(const char *s) { ui_hint_w(s, 480); }
 
 static void init(void) {
+    int terr = tables_load("data/tables.bin");                /* death screens, objectives, path regions (tables.c) */
+    if (terr) {                                               /* the data folder is incomplete: say so instead of crashing */
+        for (int f = 0; f < 600; f++) { gfx_begin(0xff000000);
+            gfx_text(2, 14, 0xffffffff, "data/tables.bin could not be loaded (error %d).", terr);
+            gfx_text(2, 16, 0xffffffff, "Rebuild the game folder with the rebuild kit."); gfx_end(); }
+        sceKernelExitGame();
+    }
 #if TEST_HOOKS
     { FILE *pf = fopen("nopack.txt", "r"); if (pf) { res_no_pack = 1; fclose(pf); } }   /* test hook: keep float mesh vertices */
     { FILE *pf = fopen("packcheck.txt", "r"); if (pf) { fclose(pf);   /* test hook: every mesh/X.pmsh (v3) against meshv2/X.pmsh packed at load */

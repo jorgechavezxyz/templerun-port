@@ -36,12 +36,16 @@ def parse(path):
         out.append((aid, name, pre, post, m.group(5) == "true"))
     return out
 
-def main(src, out, extra_src=None, extra_ids=()):
+def collect(src, extra_src=None, extra_ids=()):
     items = parse(src)
     if extra_src:                                            # entries the port takes from a later RecordManager (1.6.x registers "glitch",
         later = {it[0]: it for it in parse(extra_src)}       # which 1.0.8's GameController awards but never registers); appended at the end
         for aid in extra_ids:
             if aid in later and all(it[0] != aid for it in items): items.append(later[aid])
+    return items
+
+def main(src, out, extra_src=None, extra_ids=()):
+    items = collect(src, extra_src, extra_ids)
     d = os.path.dirname(out) or "."
     with open(os.path.join(d, "objdata.h"), "w", encoding="utf-8") as h:
         h.write("/* Objectives (achievements) from RecordManager.SetupAchievements: see pipeline/objectives2psp.py */\n"
