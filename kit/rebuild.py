@@ -96,6 +96,17 @@ class Builder:
     def s_check(self):
         for k, what in (("apk108", "1.0.8 APK"), ("apk16", "1.6.x APK")):
             if not self.c.get(k) or not os.path.isfile(self.c[k]): raise BuildError(f"{what} not set or missing: {self.c.get(k)}")
+        known = {"299edd4764c38bfc1fbe790fa0aedbb655ef8929d82706a245be88be634aca19": "1.0.8 (11)",
+                 "d49654b957e6c559a6f6996a528b50628b1013bb42dbb513b4956ecbe595a9ec": "1.6.2 (13)"}
+        for k, want in (("apk108", "1.0.8 (11)"), ("apk16", "1.6.2 (13)")):
+            h = hashlib.sha256()
+            with open(self.c[k], "rb") as fh:
+                for blk in iter(lambda: fh.read(1 << 20), b""): h.update(blk)
+            got = known.get(h.hexdigest())
+            if got == want: self.log(f"    {os.path.basename(self.c[k])}: the tested {want} file")
+            elif got: raise BuildError(f"{os.path.basename(self.c[k])} is the {got} APK; this field needs {want}")
+            else: self.log(f"    WARNING: {os.path.basename(self.c[k])} is not the tested {want} file (SHA-256 differs); "
+                           "the build may fail or not match the reference")
         if not self.c.get("assetripper") or not os.path.isfile(self.c["assetripper"]):
             raise BuildError("AssetRipper is missing from tools/AssetRipper (run: python kit/fetch_tools.py)")
         if sys.platform == "darwin":                              # unsigned download inside the app: clear quarantine, keep it executable
@@ -124,7 +135,8 @@ class Builder:
             self.log(f"    {d}: unpacked")
 
     def _ripper(self, apk, exports):
-        port = self.c.get("ripper_port", 5123)
+        with socket.socket() as sk:                                # a free port: never talk to some other program on a fixed one
+            sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
         pr = subprocess.Popen([self.c["assetripper"], "--headless", "--port", str(port)], stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL, cwd=os.path.dirname(self.c["assetripper"]),
                               creationflags=NOWIN)
@@ -288,7 +300,18 @@ class Builder:
 
     def s_output(self):
         dst = os.path.join(self.out, "PSP", "GAME", self.c.get("folder", "TEMPLERUN"))
-        shutil.rmtree(dst, ignore_errors=True); shutil.copytree(self.stage, dst)
+        # Never wipe the folder: it may be on the Memory Stick, holding run.sav (a paused run) or other files of the player's.
+        # Files are copied over; only files a previous kit build wrote (its manifest) and this build no longer has are removed.
+        man = os.path.join(dst, ".kit_manifest.txt")
+        new = sorted(os.path.relpath(os.path.join(d, f), self.stage).replace("\\", "/") for d, _, fs in os.walk(self.stage) for f in fs)
+        old = open(man, encoding="utf-8").read().splitlines() if os.path.exists(man) else []
+        for rel in old:
+            if rel and rel not in new and os.path.isfile(os.path.join(dst, rel)): os.remove(os.path.join(dst, rel))
+        for rel in new:
+            os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
+            shutil.copy2(os.path.join(self.stage, rel), os.path.join(dst, rel))
+        with open(man, "w", encoding="utf-8") as mf:
+            for rel in new: print(rel, file=mf)
         n = sum(len(fs) for _, _, fs in os.walk(dst)); size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(dst) for f in fs)
         self.output_dir = dst
         self.log(f"    {dst}\n    {n} files, {size / 1048576:.1f} MB" + ("" if os.path.exists(os.path.join(dst, "EBOOT.PBP")) else "  (no EBOOT: add one)"))

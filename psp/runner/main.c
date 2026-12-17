@@ -19,6 +19,7 @@
 #include <stdint.h>
 #include <psputility.h>
 #include <pspdisplay.h>
+#include <zlib.h>
 #include "../engine/engine.h"
 #include "pathdata.h"
 #include "deathdata.h"
@@ -1086,16 +1087,37 @@ typedef struct {
     float prog[OBJ_COUNT];
 } SaveData;
 /* Save data goes through the PSP's own save utility (sceUtilitySavedata AUTOSAVE / AUTOLOAD), so it is listed in the XMB
- * Saved Data screen with the game icon: folder ms0:/PSP/SAVEDATA/TEMPLERUNSAVE, file DATA.BIN. Saving runs in the background
- * (save_pump, once per update) so a run never stalls. Older builds wrote a plain save.dat (TEMPLERUN00 folder, or beside the
- * EBOOT): it is read once when no utility save exists, and removed after the first utility save. */
+ * Saved Data screen with the game icon. Saving runs in the background (save_pump, once per update) so a run never stalls.
+ *
+ * Hardening (nothing may lose progress):
+ *  - two slots, TEMPLERUNSAVE and TEMPLERUNSAVEB (DATA.BIN each), written alternately: a write never touches the newest
+ *    good copy, so a power cut or a pulled card mid-save can at worst damage the older one;
+ *  - each copy is a SaveFile: magic "TRS8", a sequence number and a CRC32 of the SaveData; loading takes the valid copy with
+ *    the highest sequence;
+ *  - a slot that could not be READ (no card, card pulled, access error, timeout; not "no data", "damaged" or unknown) locks saving for
+ *    the session (save_locked): defaults must never overwrite real progress that was merely unreadable;
+ *  - a failed write is retried every few seconds instead of dropped;
+ *  - older saves are still read: a bare TRS7 SaveData in TEMPLERUNSAVE (2026-12 builds) and the plain save.dat of earlier
+ *    builds; both are rewritten as TRS8 on the next save, and save.dat is removed only after that save succeeded. */
+#define SAVEF_MAGIC 0x38535254u                               /* "TRS8": SaveFile */
+typedef struct { unsigned int magic, seq, size, crc; SaveData d; } SaveFile;
 #define SAVE_LEGACY_DIR  "ms0:/PSP/SAVEDATA/TEMPLERUN00"
 #define SAVE_LEGACY_FILE SAVE_LEGACY_DIR "/save.dat"
+/* load errors that mean the card could not be read (no card, card pulled, access error); any other error (no data,
+ * damaged, unknown) is treated as "nothing here", so a firmware quirk can never lock saving */
+#define SD_ERR_NO_MS   0x80110301u
+#define SD_ERR_EJECTED 0x80110302u
+#define SD_ERR_ACCESS  0x80110303u
 static SceUtilitySavedataParam sd_param;
-static SaveData sd_buf;
-static int sd_busy, sd_pending, sd_legacy, sd_force;   /* sd_force: save_flush (quitting) saves even mid-run */
+static SaveFile sd_io;                                        /* the utility's data buffer (one transfer at a time) */
+static int sd_busy, sd_pending, sd_legacy, sd_force;          /* sd_force: save_flush (quitting) saves even mid-run */
+static int save_locked;                                       /* a save could not be read: never write this session */
+static unsigned int sd_seq;                                   /* sequence of the newest copy loaded or written */
+static int sd_slot;                                           /* slot the next write goes to (the one NOT holding the newest) */
+static int sd_retry;                                          /* frames to wait before retrying a failed write */
 static unsigned char *sd_icon; static int sd_icon_size;
-static char sd_names[2][20] = { "SAVE", "" };
+static const char *sd_slot_name[2] = { "SAVE", "SAVEB" };
+static char sd_names[3][20] = { "SAVE", "SAVEB", "" };
 
 static void save_fill(SaveData *d) {
     memset(d, 0, sizeof *d);
@@ -1106,8 +1128,9 @@ static void save_fill(SaveData *d) {
     d->st_bank = st_bank; d->st_life_games = st_life_games; d->st_best_dist = st_best_dist; d->st_life_dist = st_life_dist;
     memcpy(d->prog, ach_prog, sizeof d->prog);
 }
+static int save_valid(const SaveData *d) { return d->magic == SAVE_MAGIC && d->nobj == OBJ_COUNT; }
 static int save_apply(const SaveData *d) {
-    if (d->magic != SAVE_MAGIC || d->nobj != OBJ_COUNT) return 0;   /* other build or damaged: start fresh */
+    if (!save_valid(d)) return 0;                             /* other build or damaged: start fresh */
     memcpy(store_lv, d->store_lv, sizeof store_lv); memcpy(store_util, d->store_util, sizeof store_util);
     char_owned = d->char_owned | 1; char_active = (d->char_active >= 0 && d->char_active < 7 && (char_owned >> d->char_active & 1)) ? d->char_active : 0;
     opt_sfx = d->opt_sfx; opt_music = d->opt_music; opt_tutorial = d->opt_tutorial;
@@ -1118,23 +1141,26 @@ static int save_apply(const SaveData *d) {
     for (int i = 0; i < 5; i++) { int mx = i == 4 ? 5 : 7; if (store_lv[i] < 0) store_lv[i] = 0; if (store_lv[i] > mx) store_lv[i] = mx; }   /* a damaged save never indexes past the store tables */
     for (int i = 0; i < 3; i++) if (store_util[i] < 0) store_util[i] = 0;
     if (wing_count < 0) wing_count = 0;
-    if (opt_sfx < 0 || opt_sfx > 100) opt_sfx = 75; if (opt_music < 0 || opt_music > 100) opt_music = 50;
+    if (opt_sfx < 0 || opt_sfx > 100) opt_sfx = 75;
+    if (opt_music < 0 || opt_music > 100) opt_music = 50;
+    for (int i = 0; i < OBJ_COUNT; i++) if (!(ach_prog[i] >= 0.0f && ach_prog[i] <= 100.0f)) ach_prog[i] = ach_prog[i] > 100.0f ? 100.0f : 0.0f;   /* NaN too */
     return 1;
 }
-static void sd_setup(int mode) {
+static unsigned int save_crc(const SaveData *d) { return (unsigned int)crc32(0L, (const Bytef *)d, sizeof *d); }
+static void sd_setup(int mode, int slot) {
     memset(&sd_param, 0, sizeof sd_param);
     sd_param.base.size = 1480;                                /* the original (firmware 1.x) request: no encryption key fields, readable everywhere */
     sceUtilityGetSystemParamInt(PSP_SYSTEMPARAM_ID_INT_LANGUAGE, &sd_param.base.language);
     sceUtilityGetSystemParamInt(PSP_SYSTEMPARAM_ID_INT_UNKNOWN, &sd_param.base.buttonSwap);
     sd_param.base.graphicsThread = 0x11; sd_param.base.accessThread = 0x13; sd_param.base.fontThread = 0x12; sd_param.base.soundThread = 0x10;
     sd_param.mode = mode; sd_param.overwrite = 1;
-    strcpy(sd_param.gameName, "TEMPLERUN"); strcpy(sd_param.saveName, "SAVE"); sd_param.saveNameList = sd_names;
+    strcpy(sd_param.gameName, "TEMPLERUN"); strcpy(sd_param.saveName, sd_slot_name[slot]); sd_param.saveNameList = sd_names;
     strcpy(sd_param.fileName, "DATA.BIN");
-    sd_param.dataBuf = &sd_buf; sd_param.dataBufSize = sizeof sd_buf; sd_param.dataSize = sizeof sd_buf;
+    sd_param.dataBuf = &sd_io; sd_param.dataBufSize = sizeof sd_io; sd_param.dataSize = sizeof sd_io;
     strcpy(sd_param.sfoParam.title, "Temple Run");
-    strcpy(sd_param.sfoParam.savedataTitle, "Game Progress");
+    strcpy(sd_param.sfoParam.savedataTitle, slot ? "Game Progress (copy B)" : "Game Progress");
     snprintf(sd_param.sfoParam.detail, sizeof sd_param.sfoParam.detail, "Best score %d\nBest distance %.0fm\nCoins %d\nGames played %d",
-             sd_buf.st_best_score, sd_buf.st_best_dist, sd_buf.st_bank, sd_buf.st_life_games);
+             sd_io.d.st_best_score, sd_io.d.st_best_dist, sd_io.d.st_bank, sd_io.d.st_life_games);
     sd_param.sfoParam.parentalLevel = 1;
     if (sd_icon) { sd_param.icon0FileData.buf = sd_icon; sd_param.icon0FileData.bufSize = sd_icon_size; sd_param.icon0FileData.size = sd_icon_size; }
     sd_param.focus = PSP_UTILITY_SAVEDATA_FOCUS_LATEST;
@@ -1146,16 +1172,23 @@ static void save_pump(void) {                                 /* drives a backgr
         else if (st == PSP_UTILITY_DIALOG_QUIT) sceUtilitySavedataShutdownStart();
         else if (st == PSP_UTILITY_DIALOG_NONE) {
             sd_busy = 0;
-            if (sd_param.base.result == 0 && sd_legacy) { sceIoRemove(SAVE_LEGACY_FILE); sceIoRmdir(SAVE_LEGACY_DIR); sceIoRemove("save.dat"); sd_legacy = 0; }
+            if (sd_param.base.result == 0) {                  /* written: this slot now holds the newest copy */
+                sd_seq = sd_io.seq; sd_slot ^= 1;
+                if (sd_legacy) { sceIoRemove(SAVE_LEGACY_FILE); sceIoRmdir(SAVE_LEGACY_DIR); sceIoRemove("save.dat"); sd_legacy = 0; }
+            } else { sd_pending = 1; sd_retry = 300; }        /* card busy / full / pulled: try again in ~5 s (the other slot is untouched) */
         }
         return;
     }
-    if (!sd_pending) return;
+    if (!sd_pending || save_locked) return;
+    if (sd_retry > 0 && !sd_force) { sd_retry--; return; }
     if (!sd_force && !P.dead && !paused && !in_title && !in_store && !in_options && !in_stats && !in_objectives && root) return;   /* PSP: never save mid-run (the save utility's threads outrank the game's and can hitch it); it goes at death / pause / menus */
-    sd_pending = 0;
-    save_fill(&sd_buf);
-    sd_setup(PSP_UTILITY_SAVEDATA_AUTOSAVE);
+    sd_pending = 0; sd_retry = 0;
+    memset(&sd_io, 0, sizeof sd_io);
+    save_fill(&sd_io.d);
+    sd_io.magic = SAVEF_MAGIC; sd_io.seq = sd_seq + 1; sd_io.size = sizeof sd_io.d; sd_io.crc = save_crc(&sd_io.d);
+    sd_setup(PSP_UTILITY_SAVEDATA_AUTOSAVE, sd_slot);
     if (sceUtilitySavedataInitStart(&sd_param) == 0) sd_busy = 1;
+    else { sd_pending = 1; sd_retry = 300; }
 }
 static void save_write(void) {
     if (autopilot) return;                                    /* bot test runs must not overwrite the real save */
@@ -1163,32 +1196,58 @@ static void save_write(void) {
 }
 static void save_flush(void) {                                /* blocking: finish any save (used before quitting) */
     sd_force = 1;   /* quitting: a save held back during the run (Head Start, Perma-Wings, tutorial done) goes out now */
-    for (int i = 0; i < 600 && (sd_busy || sd_pending); i++) { save_pump(); sceDisplayWaitVblankStart(); }
+    for (int i = 0; i < 600 && (sd_busy || (sd_pending && !save_locked)); i++) { save_pump(); sceDisplayWaitVblankStart(); }
     sd_force = 0;
+}
+/* Read one slot. 1 = TRS8 copy (seq set), 2 = older bare TRS7 SaveData, 0 = nothing usable. *transient: the slot could not be
+ * read at all (as opposed to empty or damaged), so its contents are unknown. */
+static int save_load_slot(int slot, SaveData *out, unsigned int *seq, int *transient) {
+    memset(&sd_io, 0, sizeof sd_io); *transient = 0;
+    sd_setup(PSP_UTILITY_SAVEDATA_AUTOLOAD, slot);
+    if (sceUtilitySavedataInitStart(&sd_param) != 0) { *transient = 1; return 0; }
+    int done = 0;
+    for (int i = 0; i < 600; i++) {                           /* at most ~10 s; AUTOLOAD shows no dialog */
+        int st = sceUtilitySavedataGetStatus();
+        if (st == PSP_UTILITY_DIALOG_VISIBLE) sceUtilitySavedataUpdate(1);
+        else if (st == PSP_UTILITY_DIALOG_QUIT) sceUtilitySavedataShutdownStart();
+        else if (st == PSP_UTILITY_DIALOG_NONE) { done = 1; break; }
+        sceDisplayWaitVblankStart();
+    }
+    if (!done) { *transient = 1; return 0; }
+    unsigned int r = (unsigned int)sd_param.base.result;
+    if (r != 0) { *transient = r == SD_ERR_NO_MS || r == SD_ERR_EJECTED || r == SD_ERR_ACCESS; return 0; }
+    if (sd_io.magic == SAVEF_MAGIC && sd_io.size == sizeof sd_io.d && sd_io.crc == save_crc(&sd_io.d) && save_valid(&sd_io.d)) {
+        *out = sd_io.d; *seq = sd_io.seq; return 1;
+    }
+    const SaveData *old = (const SaveData *)&sd_io;           /* 2026-12 builds stored the bare SaveData */
+    if (save_valid(old)) { *out = *old; *seq = 0; return 2; }
+    return 0;                                                 /* damaged: the other slot (or a fresh start) takes over */
 }
 static void save_read(void) {
     if (!sd_icon) sd_icon = res_load_file("ui/icon0.png", &sd_icon_size);
-    memset(&sd_buf, 0, sizeof sd_buf);
-    sd_setup(PSP_UTILITY_SAVEDATA_AUTOLOAD);
-    int ok = 0;
-    if (sceUtilitySavedataInitStart(&sd_param) == 0) {
-        for (int i = 0; i < 600; i++) {                       /* at most ~10 s; AUTOLOAD shows no dialog */
-            int st = sceUtilitySavedataGetStatus();
-            if (st == PSP_UTILITY_DIALOG_VISIBLE) sceUtilitySavedataUpdate(1);
-            else if (st == PSP_UTILITY_DIALOG_QUIT) sceUtilitySavedataShutdownStart();
-            else if (st == PSP_UTILITY_DIALOG_NONE) break;
-            sceDisplayWaitVblankStart();
-        }
-        ok = sd_param.base.result == 0 && save_apply(&sd_buf);
+    SaveData d[2]; unsigned int sq[2] = { 0, 0 }; int got[2], tr[2];
+    for (int s = 0; s < 2; s++) {
+        got[s] = save_load_slot(s, &d[s], &sq[s], &tr[s]);
+        if (!got[s] && tr[s]) got[s] = save_load_slot(s, &d[s], &sq[s], &tr[s]);   /* one retry for a busy card */
     }
-    if (ok) return;
-    SaveData d;                                               /* no utility save yet: an older plain save.dat */
-    FILE *f = fopen(SAVE_LEGACY_FILE, "rb");
+    int best = -1;
+    for (int s = 0; s < 2; s++) if (got[s] && (best < 0 || sq[s] > sq[best])) best = s;
+    if (best >= 0) {
+        save_apply(&d[best]); sd_seq = sq[best]; sd_slot = best ^ 1;
+        if (got[best] == 2) save_write();                     /* rewrite the old format as TRS8 (into the other slot) */
+    }
+    if ((tr[0] && !(best == 0)) || (tr[1] && !(best == 1))) {
+        /* a slot could not be read: it may hold newer progress than what loaded (or all of it). Never write this session. */
+        if (best < 0 || (tr[0] && tr[1])) save_locked = 1;
+        else if (tr[best ^ 1]) save_locked = 1;               /* the unreadable slot might be the newer one */
+    }
+    if (best >= 0 || save_locked) return;
+    SaveData old; FILE *f = fopen(SAVE_LEGACY_FILE, "rb");   /* no utility save at all: an older plain save.dat */
     if (!f) f = fopen("save.dat", "rb");
     if (!f) return;
-    int got = fread(&d, sizeof d, 1, f) == 1;
+    int ok = fread(&old, sizeof old, 1, f) == 1;
     fclose(f);
-    if (got && save_apply(&d)) { sd_legacy = 1; save_write(); }   /* migrate it to the utility save */
+    if (ok && save_apply(&old)) { sd_legacy = 1; save_write(); }   /* migrate it; the file goes once the new save is written */
 }
 
 /* ---- original UI art: psp/runner/ui/ui.ptex + ui.tbl, built by pipeline/ui2psp.py from the 1.0.8 atlases ---- */
@@ -1304,6 +1363,10 @@ static void init(void) {
     FILE *vw = fopen("view.txt", "r"); if (vw) { view = fgetc(vw); fclose(vw); view_stats = 1; }   /* test hook: s stats, o options, b objectives, p pause */
 #endif
     if (!autopilot || view_stats) save_read();
+#if TEST_HOOKS
+    { FILE *sf = fopen("saveinfo.txt", "w");                  /* what the save load found (save hardening tests) */
+      if (sf) { fprintf(sf, "seq %u next_slot %d locked %d legacy %d pending %d bank %d games %d best %d\n", sd_seq, sd_slot, save_locked, sd_legacy, sd_pending, st_bank, st_life_games, st_best_score); fclose(sf); } }
+#endif
 #if TEST_HOOKS
     { FILE *tf = fopen("savetest.txt", "r"); if (tf) { fclose(tf); int ap = autopilot; autopilot = 0; st_bank += 111; save_write(); autopilot = ap; } }   /* test hook: write the save at start-up */                /* bot captures start from a fresh record */
 #endif
@@ -3186,7 +3249,9 @@ static int run_idx(const Node *n) { return n ? (int)(n - nodes) + 1 : 0; }
 static Node *run_ptr(int i) { return i > 0 && i <= MAXNODES ? &nodes[i - 1] : NULL; }
 static void run_save(void) {
     if (!root || P.dead || in_title || tut_mode || autopilot || in_store || in_options || in_stats || in_objectives) return;
-    FILE *f = fopen("run.sav", "wb"); if (!f) return;
+    char cwd[96], tmpp[128], finp[128]; if (!getcwd(cwd, sizeof cwd)) return;
+    snprintf(tmpp, sizeof tmpp, "%s/run.tmp", cwd); snprintf(finp, sizeof finp, "%s/run.sav", cwd);
+    FILE *f = fopen(tmpp, "wb"); if (!f) return;              /* written to run.tmp, renamed when complete: never a half run.sav */
     unsigned magic = RUN_MAGIC; int nv = sizeof run_vars / sizeof run_vars[0], sz = sizeof(Node);
     fwrite(&magic, 4, 1, f); fwrite(&nv, 4, 1, f); fwrite(&sz, 4, 1, f);
     for (int i = 0; i < nv; i++) { fwrite(&run_vars[i].n, 4, 1, f); fwrite(run_vars[i].p, run_vars[i].n, 1, f); }
@@ -3196,7 +3261,9 @@ static void run_save(void) {
         for (int d = 0; d < 5; d++) n.nb[d] = (Node *)(intptr_t)run_idx(nodes[i].nb[d]);
         fwrite(&n, sizeof n, 1, f);
     }
-    fclose(f);
+    int bad = ferror(f); if (fclose(f) != 0) bad = 1;
+    if (bad) { sceIoRemove(tmpp); return; }
+    sceIoRemove(finp); sceIoRename(tmpp, finp);
 }
 static int run_load(void) {
     FILE *f = fopen("run.sav", "rb"); if (!f) return 0;         /* 1 resumed, 0 no saved run, -1 unusable file */
@@ -3229,7 +3296,7 @@ static void app_quit(void) {
     run_save(); save_flush();
 #if TEST_HOOKS
     FILE *f = fopen("quitlog.txt", "w");   /* how long quitting took, and whether a waiting save went out */
-    if (f) { fprintf(f, "pending %d flush %u ms, still pending %d busy %d result %d\n", pend, (sceKernelGetSystemTimeLow() - t0) / 1000, sd_pending, sd_busy, (int)sd_param.base.result); fclose(f); }
+    if (f) { fprintf(f, "pending %d flush %u ms, still pending %d busy %d result %d seq %u next_slot %d bank %d\n", pend, (sceKernelGetSystemTimeLow() - t0) / 1000, sd_pending, sd_busy, (int)sd_param.base.result, sd_seq, sd_slot, st_bank); fclose(f); }
 #endif
 }
 

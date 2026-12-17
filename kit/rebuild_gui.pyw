@@ -1,6 +1,6 @@
 """Desktop UI for kit/rebuild.py. Pick your APKs and AssetRipper, press Build. Settings are kept in kit/settings.json
 (git-ignored: it holds paths on this machine)."""
-import json, os, queue, runpy, shutil, subprocess, sys, threading, time
+import glob, json, os, queue, runpy, shutil, subprocess, sys, threading, time
 
 if len(sys.argv) > 2 and sys.argv[1] == "--run-script":      # packaged app: run one pipeline script in this process
     script = sys.argv[2]; sys.argv = sys.argv[2:]; sys.path.insert(0, os.path.dirname(script))
@@ -170,11 +170,26 @@ class App(tk.Tk):
         target = os.path.join(dst, "PSP", "GAME", os.path.basename(d))
         if not messagebox.askyesno("Copy to Memory Stick", f"Copy the build to\n{target}\n\nFiles already there are replaced; your save (run.sav) is kept."):
             return
-        os.makedirs(target, exist_ok=True)
-        for r, _, fs in os.walk(d):
-            o = os.path.join(target, os.path.relpath(r, d)); os.makedirs(o, exist_ok=True)
-            for f in fs: shutil.copy2(os.path.join(r, f), os.path.join(o, f))
-        messagebox.showinfo("Copy to Memory Stick", "Copied.")
+        try:
+            # Back up the game's save folders from the stick first (kept on this computer, one folder per copy).
+            saves = [s for s in glob.glob(os.path.join(dst, "PSP", "SAVEDATA", "TEMPLERUN*")) if os.path.isdir(s)]
+            bk = ""
+            if saves:
+                bk = os.path.join(HOME, "save-backups", time.strftime("%Y-%m-%d_%H%M%S"))
+                for s in saves: shutil.copytree(s, os.path.join(bk, os.path.basename(s)))
+            os.makedirs(target, exist_ok=True)
+            n = 0
+            for r, _, fs in os.walk(d):
+                o = os.path.join(target, os.path.relpath(r, d)); os.makedirs(o, exist_ok=True)
+                for f in fs:
+                    a, b = os.path.join(r, f), os.path.join(o, f)
+                    shutil.copy2(a, b)
+                    if os.path.getsize(a) != os.path.getsize(b): raise OSError(f"{b} was not written completely")
+                    n += 1
+        except OSError as e:
+            messagebox.showerror("Copy to Memory Stick", f"The copy failed:\n{e}\n\nThe save data was not touched. Check the card and try again.")
+            return
+        messagebox.showinfo("Copy to Memory Stick", f"Copied {n} files." + (f"\n\nYour save was backed up to\n{bk}" if bk else ""))
 
     # ------------------------------------------------------------------ queue pump (UI thread)
     def _log(self, t, tag=None):

@@ -48,6 +48,13 @@ To check a file: `certutil -hashfile <file.apk> SHA256` (Windows) or `shasum -a 
    `PSP/GAME/TEMPLERUN` and keeps an existing save. Or copy `<output>/PSP/GAME/TEMPLERUN` there yourself. Run it from the
    XMB under Game > Memory Stick (custom firmware needed for homebrew), or in PPSSPP.
 
+**Saves.** Progress is kept by the PSP's save utility in two copies, `PSP/SAVEDATA/TEMPLERUNSAVE` and `TEMPLERUNSAVEB`
+(both show under Saved Data). They are written in turn and each carries a checksum, so a power cut or a pulled card
+during a save can only damage the older copy; the game loads the newest good one. If a save can't be read at all (card
+error), the game won't write over it that session. Saves from earlier builds are picked up and converted. A run paused
+with HOME > Quit is kept in `PSP/GAME/TEMPLERUN/run.sav`. Rebuilding or copying never deletes either, and
+**Copy to Memory Stick** first backs the save folders up to `PSPPortRebuildKit/save-backups`.
+
 The work folder (`PSPPortRebuildKit/work`) holds the extracted APKs between builds; delete it to free space.
 
 ### From source
