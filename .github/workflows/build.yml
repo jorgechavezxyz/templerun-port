@@ -14,14 +14,16 @@ jobs:
             name: windows
           - os: macos-latest
             name: macos-arm64
-          - os: macos-13
+          - os: macos-latest          # Intel build on an Apple Silicon runner: x64 Python under Rosetta (Intel runners are scarce)
             name: macos-x64
+            arch: x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          architecture: ${{ matrix.arch || '' }}
       - run: pip install pyinstaller UnityPy numpy pillow pygltflib
       - run: pyinstaller --noconfirm --distpath dist --workpath build app.spec
       - name: smoke test (packaged pipeline script runs)
