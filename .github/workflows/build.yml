@@ -44,7 +44,7 @@ jobs:
           grep -q PZ1 t/a.bin
           # a crashing script must exit with an error, not hang on the windowed app's error dialog
           printf 'raise RuntimeError("boom")\n' > t/crash.py
-          python -c "import subprocess,sys; r=subprocess.run([sys.argv[1],'--run-script',sys.argv[2]],timeout=120); print('exit',r.returncode); sys.exit(0 if r.returncode else 1)" "$APP" t/crash.py
+          python -c "import subprocess,sys; r=subprocess.run([sys.argv[1],'--run-script',sys.argv[2]],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=120); print('exit',r.returncode); sys.exit(0 if r.returncode else 1)" "$APP" t/crash.py
       - name: package
         shell: bash
         run: |
