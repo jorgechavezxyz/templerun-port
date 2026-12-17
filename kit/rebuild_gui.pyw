@@ -1,0 +1,202 @@
+"""Desktop UI for kit/rebuild.py. Pick your APKs and AssetRipper, press Build. Settings are kept in kit/settings.json
+(git-ignored: it holds paths on this machine)."""
+import json, os, queue, shutil, subprocess, sys, threading, time, tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rebuild import Builder, BuildError, ROOT
+
+SETTINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
+
+BG, PANEL, FIELD, LINE = "#16181d", "#1e2128", "#262a33", "#323743"
+TEXT, DIM, ACCENT, OK, BAD, WARN = "#e6e8ee", "#8a90a0", "#5b8cff", "#3ecf8e", "#ff6b6b", "#f5b041"
+FONT, MONO = ("Segoe UI", 10), ("Cascadia Mono", 9)
+
+FIELDS = [   # key, label, kind, required, hint
+    ("apk108", "Base APK (1.0.8)", "file", True, "world, menus, sounds, data"),
+    ("apk16", "Characters APK (1.6.x)", "file", True, "the seven runners, the Glitch objective"),
+    ("apk196", "Icon APK (1.9.6)", "file", False, "optional: sharper XMB icon"),
+    ("assetripper", "AssetRipper", "exe", True, "AssetRipper.GUI.Free.exe"),
+    ("pic1", "XMB background", "image", False, "optional: a screenshot of the port"),
+    ("out", "Output folder", "dir", True, "gets PSP/GAME/TEMPLERUN"),
+]
+
+
+class App(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("PSP Port Rebuild Kit"); self.configure(bg=BG); self.geometry("1020x700"); self.minsize(900, 600)
+        self.cfg = {"out": os.path.join(ROOT, "out"), "eboot": True, "distro": "Ubuntu", "clean": False}
+        try: self.cfg.update(json.load(open(SETTINGS)))
+        except Exception: pass
+        self.q = queue.Queue(); self.worker = None; self.stop_flag = False; self.t0 = 0
+        self._style(); self._layout(); self.after(60, self._pump)
+
+    # ------------------------------------------------------------------ look
+    def _style(self):
+        s = ttk.Style(self); s.theme_use("clam")
+        s.configure(".", background=BG, foreground=TEXT, font=FONT, bordercolor=LINE, lightcolor=LINE, darkcolor=LINE)
+        s.configure("Panel.TFrame", background=PANEL)
+        s.configure("TLabel", background=PANEL, foreground=TEXT)
+        s.configure("Dim.TLabel", background=PANEL, foreground=DIM, font=("Segoe UI", 9))
+        s.configure("Head.TLabel", background=BG, foreground=TEXT, font=("Segoe UI Semibold", 17))
+        s.configure("Sub.TLabel", background=BG, foreground=DIM)
+        s.configure("Sec.TLabel", background=PANEL, foreground=DIM, font=("Segoe UI Semibold", 9))
+        s.configure("TEntry", fieldbackground=FIELD, foreground=TEXT, insertcolor=TEXT, bordercolor=LINE, padding=5)
+        s.map("TEntry", bordercolor=[("focus", ACCENT)])
+        s.configure("TButton", background=FIELD, foreground=TEXT, padding=(10, 5), borderwidth=0)
+        s.map("TButton", background=[("active", LINE), ("disabled", PANEL)], foreground=[("disabled", DIM)])
+        s.configure("Accent.TButton", background=ACCENT, foreground="#ffffff", font=("Segoe UI Semibold", 10), padding=(18, 8))
+        s.map("Accent.TButton", background=[("active", "#4a7af0"), ("disabled", LINE)])
+        s.configure("TCheckbutton", background=PANEL, foreground=TEXT, indicatorbackground=FIELD, indicatorforeground=ACCENT)
+        s.map("TCheckbutton", background=[("active", PANEL)], indicatorbackground=[("selected", FIELD)])
+        s.configure("Horizontal.TProgressbar", troughcolor=FIELD, background=ACCENT, bordercolor=FIELD, lightcolor=ACCENT, darkcolor=ACCENT, thickness=6)
+
+    def _layout(self):
+        head = tk.Frame(self, bg=BG); head.pack(fill="x", padx=22, pady=(18, 10))
+        ttk.Label(head, text="PSP Port Rebuild Kit", style="Head.TLabel").pack(anchor="w")
+        ttk.Label(head, text="Rebuilds your personal PSP port from the APKs you own. Private use only, not for distribution.",
+                  style="Sub.TLabel").pack(anchor="w", pady=(2, 0))
+        body = tk.Frame(self, bg=BG); body.pack(fill="both", expand=True, padx=22, pady=(0, 18))
+        body.columnconfigure(0, weight=0, minsize=430); body.columnconfigure(1, weight=1); body.rowconfigure(0, weight=1)
+
+        left = ttk.Frame(body, style="Panel.TFrame", padding=16); left.grid(row=0, column=0, sticky="nsew", padx=(0, 14))
+        ttk.Label(left, text="INPUTS", style="Sec.TLabel").pack(anchor="w", pady=(0, 6))
+        self.vars = {}
+        for key, label, kind, req, hint in FIELDS:
+            row = ttk.Frame(left, style="Panel.TFrame"); row.pack(fill="x", pady=4)
+            top = ttk.Frame(row, style="Panel.TFrame"); top.pack(fill="x")
+            ttk.Label(top, text=label + ("" if req else "  (optional)")).pack(side="left")
+            ttk.Label(top, text=hint, style="Dim.TLabel").pack(side="right")
+            line = ttk.Frame(row, style="Panel.TFrame"); line.pack(fill="x", pady=(3, 0))
+            v = tk.StringVar(value=self.cfg.get(key) or ""); self.vars[key] = v
+            ttk.Entry(line, textvariable=v).pack(side="left", fill="x", expand=True)
+            ttk.Button(line, text="Browse", command=lambda k=key, t=kind: self._browse(k, t)).pack(side="left", padx=(6, 0))
+        opts = ttk.Frame(left, style="Panel.TFrame"); opts.pack(fill="x", pady=(14, 0))
+        ttk.Label(opts, text="OPTIONS", style="Sec.TLabel").pack(anchor="w", pady=(0, 4))
+        self.eboot = tk.BooleanVar(value=self.cfg.get("eboot", True)); self.clean = tk.BooleanVar(value=self.cfg.get("clean", False))
+        ttk.Checkbutton(opts, text="Compile the EBOOT in WSL (pspdev)", variable=self.eboot).pack(anchor="w", pady=2)
+        ttk.Checkbutton(opts, text="Clean build (re-extract the APKs from scratch)", variable=self.clean).pack(anchor="w", pady=2)
+        dl = ttk.Frame(opts, style="Panel.TFrame"); dl.pack(fill="x", pady=(4, 0))
+        ttk.Label(dl, text="WSL distro").pack(side="left")
+        self.distro = tk.StringVar(value=self.cfg.get("distro", "Ubuntu")); ttk.Entry(dl, textvariable=self.distro, width=14).pack(side="left", padx=8)
+
+        acts = ttk.Frame(left, style="Panel.TFrame"); acts.pack(fill="x", side="bottom", pady=(16, 0))
+        self.build_btn = ttk.Button(acts, text="Build", style="Accent.TButton", command=self._build); self.build_btn.pack(side="left")
+        self.stop_btn = ttk.Button(acts, text="Stop", command=self._stop, state="disabled"); self.stop_btn.pack(side="left", padx=8)
+        self.copy_btn = ttk.Button(acts, text="Copy to Memory Stick...", command=self._copy, state="disabled"); self.copy_btn.pack(side="right")
+        self.open_btn = ttk.Button(acts, text="Open output", command=self._open, state="disabled"); self.open_btn.pack(side="right", padx=8)
+
+        right = ttk.Frame(body, style="Panel.TFrame", padding=16); right.grid(row=0, column=1, sticky="nsew")
+        hdr = ttk.Frame(right, style="Panel.TFrame"); hdr.pack(fill="x")
+        ttk.Label(hdr, text="PIPELINE", style="Sec.TLabel").pack(side="left")
+        self.status = ttk.Label(hdr, text="Ready", style="Dim.TLabel"); self.status.pack(side="right")
+        self.bar = ttk.Progressbar(right, mode="determinate", style="Horizontal.TProgressbar"); self.bar.pack(fill="x", pady=(8, 10))
+        self.step_box = tk.Frame(right, bg=PANEL); self.step_box.pack(fill="x")
+        self.rows = []
+        for i, (name, _) in enumerate(Builder(self._collect(quiet=True)).steps):
+            r = tk.Frame(self.step_box, bg=PANEL); r.pack(fill="x", pady=1)
+            dot = tk.Label(r, text="\u25cb", fg=DIM, bg=PANEL, font=("Segoe UI", 10), width=2); dot.pack(side="left")
+            lab = tk.Label(r, text=name, fg=DIM, bg=PANEL, font=FONT, anchor="w"); lab.pack(side="left")
+            note = tk.Label(r, text="", fg=DIM, bg=PANEL, font=("Segoe UI", 9)); note.pack(side="right")
+            self.rows.append((dot, lab, note))
+        lf = tk.Frame(right, bg=LINE); lf.pack(fill="both", expand=True, pady=(12, 0))
+        self.logw = tk.Text(lf, bg="#111317", fg="#c9cdd6", insertbackground=TEXT, font=MONO, relief="flat", wrap="none",
+                            padx=10, pady=8, borderwidth=0, highlightthickness=0)
+        sb = ttk.Scrollbar(lf, command=self.logw.yview); self.logw.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y"); self.logw.pack(fill="both", expand=True, padx=1, pady=1)
+        self.logw.tag_configure("head", foreground=TEXT, font=(MONO[0], 9, "bold"))
+        self.logw.tag_configure("bad", foreground=BAD); self.logw.tag_configure("good", foreground=OK)
+        self.logw.configure(state="disabled")
+
+    # ------------------------------------------------------------------ actions
+    def _browse(self, key, kind):
+        cur = self.vars[key].get(); start = os.path.dirname(cur) if cur else os.path.expanduser("~")
+        if kind == "dir": p = filedialog.askdirectory(initialdir=cur or start)
+        elif kind == "exe": p = filedialog.askopenfilename(initialdir=start, filetypes=[("Programs", "*.exe"), ("All", "*.*")])
+        elif kind == "image": p = filedialog.askopenfilename(initialdir=start, filetypes=[("Images", "*.png *.jpg *.jpeg"), ("All", "*.*")])
+        else: p = filedialog.askopenfilename(initialdir=start, filetypes=[("Android packages", "*.apk"), ("All", "*.*")])
+        if p: self.vars[key].set(os.path.normpath(p))
+
+    def _collect(self, quiet=False):
+        c = dict(self.cfg)
+        if not quiet:
+            for k, v in self.vars.items(): c[k] = v.get().strip() or None
+            c["eboot"] = self.eboot.get(); c["clean"] = self.clean.get(); c["distro"] = self.distro.get().strip() or "Ubuntu"
+        c.setdefault("out", os.path.join(ROOT, "out")); c["out"] = c["out"] or os.path.join(ROOT, "out")
+        c["work"] = os.path.join(ROOT, "work")
+        return c
+
+    def _build(self):
+        c = self._collect(); self.cfg = c
+        json.dump({k: v for k, v in c.items() if k != "work"}, open(SETTINGS, "w"), indent=1)
+        for dot, lab, note in self.rows: dot.configure(text="\u25cb", fg=DIM); lab.configure(fg=DIM); note.configure(text="")
+        self.logw.configure(state="normal"); self.logw.delete("1.0", "end"); self.logw.configure(state="disabled")
+        self.bar["value"] = 0; self.bar["maximum"] = len(self.rows); self.stop_flag = False; self.t0 = time.time()
+        self.build_btn.configure(state="disabled"); self.stop_btn.configure(state="normal")
+        self.open_btn.configure(state="disabled"); self.copy_btn.configure(state="disabled")
+        self.status.configure(text="Building...")
+        self.builder = Builder(c, log=lambda t: self.q.put(("log", t)), step=lambda i, s, n="": self.q.put(("step", i, s, n)),
+                               stop=lambda: self.stop_flag)
+        def work():
+            try: self.q.put(("done", True, self.builder.run()))
+            except BuildError as e: self.q.put(("done", False, str(e)))
+            except Exception as e: self.q.put(("done", False, f"{type(e).__name__}: {e}"))
+        self.worker = threading.Thread(target=work, daemon=True); self.worker.start()
+
+    def _stop(self):
+        self.stop_flag = True; self.status.configure(text="Stopping...")
+
+    def _out_dir(self):
+        return getattr(getattr(self, "builder", None), "output_dir", None)
+
+    def _open(self):
+        d = self._out_dir()
+        if d and os.path.isdir(d): os.startfile(d)
+
+    def _copy(self):
+        d = self._out_dir()
+        dst = filedialog.askdirectory(title="Pick the Memory Stick (its root, e.g. G:\\)")
+        if not d or not dst: return
+        target = os.path.join(dst, "PSP", "GAME", os.path.basename(d))
+        if not messagebox.askyesno("Copy to Memory Stick", f"Copy the build to\n{target}\n\nFiles already there are replaced; your save (run.sav) is kept."):
+            return
+        os.makedirs(target, exist_ok=True)
+        for r, _, fs in os.walk(d):
+            o = os.path.join(target, os.path.relpath(r, d)); os.makedirs(o, exist_ok=True)
+            for f in fs: shutil.copy2(os.path.join(r, f), os.path.join(o, f))
+        messagebox.showinfo("Copy to Memory Stick", "Copied.")
+
+    # ------------------------------------------------------------------ queue pump (UI thread)
+    def _log(self, t, tag=None):
+        self.logw.configure(state="normal")
+        if tag is None: tag = "head" if t.startswith("\n== ") else ("bad" if "differs:" in t or "missing:" in t or "FAILED" in t else None)
+        self.logw.insert("end", t + "\n", tag or ()); self.logw.see("end"); self.logw.configure(state="disabled")
+
+    def _pump(self):
+        try:
+            while True:
+                m = self.q.get_nowait()
+                if m[0] == "log": self._log(m[1])
+                elif m[0] == "step":
+                    _, i, s, n = m; dot, lab, note = self.rows[i]
+                    if s == "run": dot.configure(text="\u25cf", fg=WARN); lab.configure(fg=TEXT); note.configure(text="running", fg=WARN)
+                    elif s == "done": dot.configure(text="\u2713", fg=OK); note.configure(text=n, fg=DIM); self.bar["value"] = i + 1
+                    elif s == "skip": dot.configure(text="\u2013", fg=DIM); note.configure(text="skipped", fg=DIM); self.bar["value"] = i + 1
+                    else: dot.configure(text="\u2715", fg=BAD); note.configure(text="failed", fg=BAD)
+                elif m[0] == "done":
+                    ok, info = m[1], m[2]; mins = (time.time() - self.t0) / 60
+                    self.build_btn.configure(state="normal"); self.stop_btn.configure(state="disabled")
+                    if ok:
+                        self.status.configure(text=f"Done in {mins:.1f} min  \u2022  {info}")
+                        self._log(f"\nDone in {mins:.1f} min. Output: {self._out_dir()}", "good")
+                        self.open_btn.configure(state="normal"); self.copy_btn.configure(state="normal")
+                    else:
+                        self.status.configure(text="Failed"); self._log("\nFAILED: " + info, "bad")
+        except queue.Empty:
+            pass
+        self.after(60, self._pump)
+
+
+if __name__ == "__main__":
+    App().mainloop()

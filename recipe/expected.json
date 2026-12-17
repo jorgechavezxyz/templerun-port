@@ -1,0 +1,1126 @@
+{
+"chars/bigb/bb_Export1_prefab.pskn": {
+"packed": "9b5cb89d0068d12c209b153fdd1ed2a2ad0e6ffc7649855f5bd710e44b9fb100",
+"raw": "adfdbc60125eee7e45cb83220121e35721ec880a27544895df3af74894246c5c"
+},
+"chars/bigb/bb_Export1_prefab_Jump.panm": {
+"packed": "aa8e5810175d20cece8de02396bdbf14fe44f5043320275a2a8b48a5a78feea2",
+"raw": "27f14e6f378b05b670a93292278480c2217deeafcfabfae0202d8bce88b39275"
+},
+"chars/bigb/bb_Export1_prefab_Run.panm": {
+"packed": "d43c47ab7aaa3c0f1cf728c9fdab645e352544b2fc2162bf9bea369b3ccee9cd",
+"raw": "ad6375df6aa63d6c0579a4b8f30f28440201a845277cb33a50fa287cfbcadd57"
+},
+"chars/bigb/bb_Export1_prefab_Slide_Loop.panm": {
+"packed": "5440c9524411d3e536f0e2bee35dae38c9660d5fa868409259626bb0fcf65dc8",
+"raw": "42fa7f14b6a0eb8f86f6041cf025a31a2d15f83a67dc8e44896b9d65b1d1feb8"
+},
+"chars/bigb/bb_Export1_prefab_Slide_Start.panm": {
+"packed": "7803003d1e30ac6bb11d8545b0917fb05eadab84754b8bb9021f745fed7a517f",
+"raw": "8f147918f426e0bbbe418a239fe62b1f5f7c5d88308e4f7127af48b08a4d9e5a"
+},
+"chars/bigb/bb_Export1_prefab_Stumble.panm": {
+"packed": "d19218b657b590ca770c74fdd98889b3148b21c3ceae1c727db10edb5a459b7e",
+"raw": "83707d9a8348fcbbda946f3beff864dcd29e60f7f38f66fbeae3c8b09487e8dc"
+},
+"chars/bigb/playerTexture_bb.ptex": {
+"packed": "49098cb2017ac9b1b91505098e23e7300c53759d44de67a7b62d6ab0d1e6892c",
+"raw": "10f8ca468e313e3fe2e1dcba897107a9721c079be8927616003d7cfa8697dce3"
+},
+"chars/china/china_Export1_prefab.pskn": {
+"packed": "4ccb734ac53f3dae98ae8a44d2c844333eccaae56ea9913e96feaca210c19ed9",
+"raw": "1fadc7ce16b2431c06dcd9550502f05910d2b0fdce931d33df9445f109dd2516"
+},
+"chars/china/china_Export1_prefab_Jump.panm": {
+"packed": "13ab2acedb024bc90dc872b432aa7e9259261b48987c606634f9de00ec3a4e41",
+"raw": "27ea3005a23f4547e14159cd740d9bfb5293700301bcd72c28c0fe4480ea8028"
+},
+"chars/china/china_Export1_prefab_Run.panm": {
+"packed": "0da794a27a133bf7bcce52575a8c4a9d5b1dfff0dd97eaf6fc827bbca52f79b9",
+"raw": "fcf0eec80b990f75fb657b7ff85398d602fb4de95d10e0a15503858a95bd191d"
+},
+"chars/china/china_Export1_prefab_Slide_Loop.panm": {
+"packed": "92b228523b1b4a7b27237224f464386bc92093425aece9da67812aea24b510e4",
+"raw": "a231d4d2296671d0f8feafc661cfc0f924c386dd4c834b03a497ec804d17b209"
+},
+"chars/china/china_Export1_prefab_Slide_Start.panm": {
+"packed": "c966a43ac4b2ef4a6664f516809e236bffee225d2a29c0c42cb3d9b847767f2d",
+"raw": "f7e7ae3231a24dadbe37e5bf46481c3834ae3fbee22a50ea559a16ab34511b0d"
+},
+"chars/china/china_Export1_prefab_Stumble.panm": {
+"packed": "efafecb13355b2d7c0e26a8626f3720bb53ae82ada6aae02e6f40c5a2c4f7913",
+"raw": "a0dcaf4a65c23b1ee6308d2ede5fc38216df3c03ec3c376a9928e55bc9bd54c4"
+},
+"chars/china/playerTexture_china.ptex": {
+"packed": "b6758c7503970d46847a3605e1791aea4cb421b01331768f2af90571966ce915",
+"raw": "ff28a12fd207b8ffc6b038b7deed9ea7d87c33538af0717e391612ca62956227"
+},
+"chars/conq/conquis_Export1_prefab.pskn": {
+"packed": "1b302fa401c6ba941791d342d47cdc75f9674cfcd11f1dc77a7f632ad5a23330",
+"raw": "51fdab097b639bc058610c667111e04b2c53acc530ce8044079842fc687fabe7"
+},
+"chars/conq/conquis_Export1_prefab_Jump.panm": {
+"packed": "ed10c93ed1e3b21d0d476b40fa9159cfe844b2c01fc18675e066bf38e4532b96",
+"raw": "7f09ab3629af1ba07b87da05ede873da17e7a6c4a537787e711c707dad8888c7"
+},
+"chars/conq/conquis_Export1_prefab_Run.panm": {
+"packed": "3bd59998315e193db9b7f88388c5edae8aa7fbebf737f6114ddd9383bcfffcea",
+"raw": "6057cecf3641675425808e08ef3756477a693839eb141a214afeaad1166f4cf6"
+},
+"chars/conq/conquis_Export1_prefab_Slide_Loop.panm": {
+"packed": "4e115e32e2644b329b1b3bbaf7cdbcce553d8bcf363d2ad0b8e6eb633a60d94b",
+"raw": "f1e18a1a14b81712e8237ccb5055c6b1d51b04552cab45578ad9093db2e88f80"
+},
+"chars/conq/conquis_Export1_prefab_Slide_Start.panm": {
+"packed": "697e66cb1f1514afd38f42f61587af0390388e01406695603ac3a3017fce518f",
+"raw": "60f847c61b5dedc04f6b46c7a3df671a095d1aaad41102ebb3823b92b9b91be9"
+},
+"chars/conq/conquis_Export1_prefab_Stumble.panm": {
+"packed": "ff6cedcbf3e17885e0e42383872175dee7d04f8b94534c86d6df65d75e601564",
+"raw": "36ef42907a4e5e514b1d8d6f65f62a53bdf99eea250de5cc2b3a8ce3b03c1eca"
+},
+"chars/conq/playerTextureConq.ptex": {
+"packed": "c9e711648d49f2c2249e97c4c9adb434c19e22ea84d0e7860a17b5a464b52db5",
+"raw": "0b069c6c3737b472f3644f5d0a9b89064ea5904c20a33c55fc646394e8a61514"
+},
+"chars/football/football_Export1_prefab.pskn": {
+"packed": "90394c95a52f19e5a00c09b4d1dd1f30d7cef4c7b2142cbc2b91bef27dad261b",
+"raw": "ce1c2f8ba9dd21f241b025af1ac6aa514da8f27e0080a07ae892fcc30899b813"
+},
+"chars/football/football_Export1_prefab_Jump.panm": {
+"packed": "b051ecacacf24fb0d295a6827ed88fb98478ae7b39a92bce0afc66deec48b1db",
+"raw": "2adb67f6423ce2ae88ecdd71ac66a4ec6c1e4c7e736b8a5e83ff4fc5d9affed2"
+},
+"chars/football/football_Export1_prefab_Run.panm": {
+"packed": "9a1c2fb6792f82243164680b048cfd70fd07bc0df38c0227278dc0cdc64de3ae",
+"raw": "ae9ef61da97ee00fefe95667f20a020c0e3ba7ae9a301a1b1c3a56e855a7cc1a"
+},
+"chars/football/football_Export1_prefab_Slide_Loop.panm": {
+"packed": "073cd8e47d5a29f34af5bb262535d6ce7e05185fab8fc8d749f86f1f29d63fff",
+"raw": "eaca522a8185bc5dccc0835da2905a48834e542420f815fd5f4a22f217549df6"
+},
+"chars/football/football_Export1_prefab_Slide_Start.panm": {
+"packed": "68063abdeb94a47489c7f1817ff4d4c401b956041f28b915cf0eee8b1cd42f7e",
+"raw": "9627ca611b223b59fa3420c743c57656658f90a90f494b14b7e932e2543beee8"
+},
+"chars/football/football_Export1_prefab_Stumble.panm": {
+"packed": "68580371dc315cc6cca76a0165009236c8c0604c137cea3913ef95635212ac0e",
+"raw": "a1bcf897976e6b2c5f47049eeebb24a3277d6a7102bfd162c1fc83225f5c1a95"
+},
+"chars/football/playerTexture_foot.ptex": {
+"packed": "dfedff6a6e8c2cd37e8c2d7dfa134df1d27b68f1f86e4eea54e810d5251113c2",
+"raw": "4facc40bc9a361287328638c9c1e488490f223843ca12cc6c5f4f146ed212ae1"
+},
+"chars/girl/girl_Export1_prefab.pskn": {
+"packed": "336ff0eea5d4aad6ea9a6a6215e7bf3c3e0d840108eebc73ba0f485f02fc164b",
+"raw": "cf5a98100934f022d6e00b784bef6495a42a874e11cd66600026ea8e5df8f761"
+},
+"chars/girl/girl_Export1_prefab_Jump.panm": {
+"packed": "0be1a8200bd5f0a26d357ae0d7e9ef65c7ad38fcfd0f75dc6711c1fd8cd5a917",
+"raw": "2dca5d62a2e6ac48fe02cd16d92becf3ff5a85f52201c1ee08d6b85248afb0f7"
+},
+"chars/girl/girl_Export1_prefab_Run.panm": {
+"packed": "12d0cec4dd6f2ed0aa9cd016556cd991aff95e43d8dd2a51110cd8d77b3a77e7",
+"raw": "f4773af2a8bd19d7afd9eae8ad1c9a68e0fb97d58aa087eafd178bd2c6ded2f8"
+},
+"chars/girl/girl_Export1_prefab_Slide_Loop.panm": {
+"packed": "9c93fd219acbefa997bdda3d1e43153e1db5888543d691fa0a09ebfc57feb7a3",
+"raw": "5b26047ce3beee86c981ebeff1ddfce9f9c6c6d5042eaf0a92e3dd170e4784b9"
+},
+"chars/girl/girl_Export1_prefab_Slide_Start.panm": {
+"packed": "4bf1e613d3643e39e1e56400b1c4945e65ea6cb5e50f374359ea7ae4f49f01c7",
+"raw": "0669266a5200826f5034d7d77b4708afb60c674cf8e1237a3f6abb624bed2603"
+},
+"chars/girl/girl_Export1_prefab_Stumble.panm": {
+"packed": "9e1bd1036ad71b367e3e27d3fc2fdb1ea6b5a539ba5fc4b2ccca360cd1e87855",
+"raw": "05848d6e9adc9ed3ad854508a3a48cd009e1a2985a96d80138a2bd4a50c7645e"
+},
+"chars/girl/playerTexture_grl.ptex": {
+"packed": "d074f3a7126d599e1e0cac45b5f6065056e17423fe4bb19fdcd990111b6a47c9",
+"raw": "2e0b8fb35cab93d1a74b6d883b63e59a09bb2ca49e6692bc8ff062c2c0de122e"
+},
+"chars/guy/Player.pskn": {
+"packed": "168a6e265fff8798f7dc3d53e099905faa2325d7459e696eb58a063835e43aa0",
+"raw": "f755a0dd8589cdce2891a3d21adf3f4fd5b8993dfc3e7121b288985a36676a0d"
+},
+"chars/guy/Player_Jump.panm": {
+"packed": "3e4b2dafedd98729f2589236ee58f390d2422d9b973ea4bd524a6a0c9431574d",
+"raw": "9363b6233183435545796960b5ca1af09446fd7b231fac4cf6532147ffeb168d"
+},
+"chars/guy/Player_Run.panm": {
+"packed": "0640f54ca57e18fc481e40633aa71dab8619687389f866691c5129415a4dcf86",
+"raw": "32055744ee33edea196881909e0d108d7b1a0f210e29ba6a289d0d4f9061adb7"
+},
+"chars/guy/Player_Slide_Loop.panm": {
+"packed": "f8581053cc4b24f1971edec328c4d265509ea450ab64b93838e127356b5c44ec",
+"raw": "3a07dcd1aeb3cd90733ca3a98ab29bac5576174fda3240dadbce6e3381fd95a5"
+},
+"chars/guy/Player_Slide_Start.panm": {
+"packed": "9a23fbbd019fa35bd02ad929da1557be9e2a5808b2b3eb7901f27be6eda289ef",
+"raw": "b266dec3c4ef79502ee3886c9a4c1e033805c7f7cc842b32e80349a3ad5a73d2"
+},
+"chars/guy/Player_Stumble.panm": {
+"packed": "5be1f9e5a979b9c03b2f4c769911aec4da5c635a7a63808ae28219eacc8a679b",
+"raw": "982a8e7ea1a954a0ccff83c9794ea62277274ea0716ab5609e23358ca6fdee9f"
+},
+"chars/guy/playerTexture.ptex": {
+"packed": "a2ac7c8c49d208452dec91e7b392a315001c8f037a230393e837460d505a41e3",
+"raw": "b8e5bce3f05059839bbea476c36ef0b37bf46225c83ec581f1c437f721f26b77"
+},
+"chars/indi/indi_Export1_prefab.pskn": {
+"packed": "9794eb80eb14017545ba19f0445313b07b46a66583217cb265ee6fb59b60a98a",
+"raw": "686e1c25a2ad04c52f7f410ad54831edaa0f4705f7fa718291efb81c54ea3beb"
+},
+"chars/indi/indi_Export1_prefab_Jump.panm": {
+"packed": "b8fa9fbc88e8aac3bbfd0e3b3de6a065f8f32cbcf238e137e17620e8e16056e8",
+"raw": "ded521e5dcb1f807684351999258177566e5b4225806580c33b09b1f210523be"
+},
+"chars/indi/indi_Export1_prefab_Run.panm": {
+"packed": "ef9e3905c579b7b630ea83c5251cc59b7aae5aecde81b2a2272c7c469114bcea",
+"raw": "a4980803094e30840fa9ff2c530ba90a3df46e2193c1b0a25bdce3ce08df0a1d"
+},
+"chars/indi/indi_Export1_prefab_Slide_Loop.panm": {
+"packed": "3bfd4481052fd74f6c91ce2369503b759622a9fbb02c04d1ba6bacbe9e05855f",
+"raw": "342c79587d2abfa9f4fdace0abbeaa4ed0c3b8864f87ebaa1aa3d907a08410cd"
+},
+"chars/indi/indi_Export1_prefab_Slide_Start.panm": {
+"packed": "41131356fabf6ba14463201431daca99009ba4aaa0a691aafc8baed4b50a53dd",
+"raw": "e297b153be5e0e78187cfca0b6a38f2f5a0b3528e6fd2ccf1dbf5e901481ce5c"
+},
+"chars/indi/indi_Export1_prefab_Stumble.panm": {
+"packed": "db21e7a7c8661e53ce833d7f364f017b19aafc415fe9ee80948e4067c74f1a1c",
+"raw": "6757c7be886947034bc4ce960afa67f5e5d0cc69b2a3db8dfaf8dd84f93b74ea"
+},
+"chars/indi/playerTexture_indi.ptex": {
+"packed": "fdb50b16e9ac672fbb91e467eea56adb275ddefc450b8e1b3161661e279008a1",
+"raw": "f2f740106c6cc2c2930e07a5baa7fb302429d76ea3f7ec3e5361ec3abd1e0b14"
+},
+"mesh/cliff2_prefab.pmsh": {
+"packed": "6cd8b763d518421198977ed1a60b27bd99e46880165991a3a974b53a7146bec0",
+"raw": "1eecb916d4a99dfc176b1a8c24175de78c44d1e9fac75c735fef8e6abb172039"
+},
+"mesh/cliff3_prefab.pmsh": {
+"packed": "c5cff05f567ac12762f26949eb2f5e67cb540af4123a8d1b57a2e59a5a5e3ed1",
+"raw": "9b363dd5a8087840c8199f873f88dc63195778cc142cff32e9793d2c23f346b3"
+},
+"mesh/cliffStraightHorz_prefab.pmsh": {
+"packed": "aa637f3654565451b96bb045fea4bcee248957a3277c0636b48379b17a66d0ba",
+"raw": "d57591d5210daff866f0621c254fe14124e86025c9a82ea2e3a692e91142e048"
+},
+"mesh/cliffStraightTreeHorz_prefab.pmsh": {
+"packed": "f1030f5149f8da3b49f8fe20d195b2ca3ad2647b4780668e167405730b27630d",
+"raw": "484171516525f75e016c50a485911fbef150d7d7a1ebd59f546a817b79d11df6"
+},
+"mesh/cliffStraightTreeVert_prefab.pmsh": {
+"packed": "664aaa833ce17a3b069bfe28757aacc395a371736aaface54ee0c877b6bdbf8a",
+"raw": "a060442b74254dde97681f07ec9f0b2b111325ff43012b98b346fb8688333515"
+},
+"mesh/cliffStraightVert_prefab.pmsh": {
+"packed": "f35bd24bf1dd8e7bbb41d8df95ffdf62df2876448808576d1713c488cc6eaaa7",
+"raw": "27f4ee1387d0e767662d3495ef169a24ea8f88b61a567796cce8f23c145b73ce"
+},
+"mesh/cliffTDown_prefab.pmsh": {
+"packed": "fb308b471e8c84da2462d0f5e7c1128e6c40caf45b79c80a141796ea6aa92a0a",
+"raw": "0937691ff5d1c24855a72563aeda7305d1283c446ba4e9fabda2e800b8422fc2"
+},
+"mesh/cliffTLeft_prefab.pmsh": {
+"packed": "c00ca1f65e65d8c3a12830f61670236cdb986ad0348fa6a244785a2ff133c308",
+"raw": "5ae6887ef8a98ed617dba2f8d1edbb947ce3d0801103d13c084a019d86ad3705"
+},
+"mesh/cliffTRight_prefab.pmsh": {
+"packed": "ca8fda424a3702ffc2396852374f82cad524024c84478e6eb8fe6d847518f63b",
+"raw": "1717e72a7479f848e65a7e70769a4a945438bae66032f43d56f5917b87f7aacd"
+},
+"mesh/cliffTUp_prefab.pmsh": {
+"packed": "fbd303677660796a7c3842ce082a2cad56012e212618615d0a0738f50ba9c820",
+"raw": "b0d4ce647e6e76bbce7984506aadfdb7e743816f5492f416702ef9ea2dd5656b"
+},
+"mesh/cliffToTempleCapAHorz_prefab.pmsh": {
+"packed": "a9a6641df6daf7c4d03a53380f3a8830ec3241d6df6a0113b49904bc5ed4a0b4",
+"raw": "7efbc49aad9290c1d75c9a1ee7a4746ba4a3ec689f6a1ae432556975dbc79b9b"
+},
+"mesh/cliffToTempleCapAVert_prefab.pmsh": {
+"packed": "3063c9f3316271c65a399a5a6471966e5a3d55728e333b3350976e5f4d92ed3f",
+"raw": "ff7b9cc14719d88096238bd73981f3f4d0be29b2ca7f472ab9b94c7c3de513ae"
+},
+"mesh/cliffToTempleCapBHorz_prefab.pmsh": {
+"packed": "87992052af738d9bba4778e8b6c3199448e32f7dede69ac146f74b69fcc26467",
+"raw": "066ac215acf8257c00d91cecc27e7bf88de72db050d1f7a7b40680a5a243759e"
+},
+"mesh/cliffToTempleCapBVert_prefab.pmsh": {
+"packed": "48638b4d43d11e25bdec88c60601ef01b0ef059bd69e46c77e65f7cb7a3be0e8",
+"raw": "aa9f37a9d865c5c09b05b9a617c95ceaa13b2c20fc53313fa33a607ee5b07513"
+},
+"mesh/cliffTurnA_prefab.pmsh": {
+"packed": "f81489d925d438cc8a34d28e00a80ac6905e62e9bdd4349c52010d4169487abd",
+"raw": "68c14a6de98f4088ac4f7fcdfbc80e2dfb1d2e8a4a55e5738ca136231a19dd81"
+},
+"mesh/cliffTurnB_prefab.pmsh": {
+"packed": "d9b34d2f70cafec0aebe4c1da4590f94418affb8232de35317be5309dcd43152",
+"raw": "188f515c57955904d42055067b659937e2e626d62f50d7410b59aefae19b69e3"
+},
+"mesh/cliffTurnC_prefab.pmsh": {
+"packed": "2e777e7035409b2b80b88a3de0274ff87ea9a04c0de9fc9b3bd10c38f5cc9f38",
+"raw": "d011a2e87407ce24a4fb1c388ed3bf9b7cd09447ec3664d0d3e6c5562324d981"
+},
+"mesh/cliffTurnD_prefab.pmsh": {
+"packed": "9bd62682477f5703635909968f85c12e4c3c2385a28b1a56505f0a9a5400a225",
+"raw": "9b747aa0a840ccb4e987210e5c8bd8535f11a9fbc094fbbe236895652d5a40e5"
+},
+"mesh/cliff_prefab.pmsh": {
+"packed": "fe0fc019503b32000c0b2730c0b5cdb488256d06bbfc301874fc6bd6b545b0de",
+"raw": "86b1854e4f10fe0bb15a9bb15d46b0f4061a6adc30764d0ec380a9372297156f"
+},
+"mesh/coinBlue_prefab.pmsh": {
+"packed": "715b46881d1160e7177d30095e376e62b004e27e8000a4c1fb226639b114112a",
+"raw": "d4eada524466a4869b6e2c68ce41ff76521207b1a222a1575849a241baa10d50"
+},
+"mesh/coinRed_prefab.pmsh": {
+"packed": "57a6ab7af477c1285dac649fa1dcbd835196c5eb35d1f31414177605da6cabc2",
+"raw": "1c069124dc6799b2ed1e4cc4356fcae68f8e5a22bd2ab9228efa23a8d38f1e9c"
+},
+"mesh/coinYellow_prefab.pmsh": {
+"packed": "3a6c28d33986353b76cb5f7784aa91eea7b9f9e34376a5bbecf4e058f1d8a4bf",
+"raw": "18ed9f9a45c661c61a20157523bd8526dab00dfb9d372c70f8b27a95fdd2e057"
+},
+"mesh/groundPatchTemple_prefab.pmsh": {
+"packed": "fca0229771a145a0b23c0dbc540ce5b0e1f1ccbead8cfb897e6414878080c22c",
+"raw": "4d68c5de8520590efc1ede5680e210fd50514833b7002ca6ff2c9ae32c237e0e"
+},
+"mesh/overgrowthTrees_prefab.pmsh": {
+"packed": "a618c2e2c77f205f004fee1dbfccdf8a64bfd074fd630b7a739cf7b24b3be33a",
+"raw": "c632b70fd7bae90889b6cc8ae6ca21c1cba18881a5ae422c121050fb9ae3004b"
+},
+"mesh/plankStraightHoleHorz_prefab.pmsh": {
+"packed": "06d8f7bc047d5bcad01f2d99a84ccda55460f7bba9e0a98ecdcbc7a18a132444",
+"raw": "7e4499dad63fd22a72bca7e76657c73fdc5cf774effb038df5ec97b9eef1d8f9"
+},
+"mesh/plankStraightHoleVert_prefab.pmsh": {
+"packed": "d279366eefa5b68bf878d07a6295ff4c9e70404ba59e085e6242f36b6a309bc7",
+"raw": "1e02c96f2525f6146df5edde6feb528782f02c0426de8ccfac7d957c31ba975c"
+},
+"mesh/plankStraightHorz_prefab.pmsh": {
+"packed": "1d7dab61836de1fbf4f0c38c6cb06aa44c5151dd3d36cbae261e0ef9d49cdc77",
+"raw": "639f6ca85b71c78a6e0eb01b6e3d0823df8ad31b36a631e07ea476ca9c28bc34"
+},
+"mesh/plankStraightTowerHorz_prefab.pmsh": {
+"packed": "bb7c643005f95a58d2c37071ce91ce5e81c7ab3025d4f3ddba991c448676b9b3",
+"raw": "07d9fe5603a82f4885ca6d6d784bf58683e641e332c3ff6faa37d7ccd53eca11"
+},
+"mesh/plankStraightTowerVert_prefab.pmsh": {
+"packed": "47d7a9a61f868b12cde6ee2a15650ea507f01320a624adfe33ba6897af6b6468",
+"raw": "302f0df935ada3ebaf1b7c49c0aadd0acf75fa04c7259e642b2feabc95786b26"
+},
+"mesh/plankStraightVert_prefab.pmsh": {
+"packed": "39c705644bd80e05ba9d483d91184a4378682b74b05f2fed6514286263ac2254",
+"raw": "193d317dbc13978902d2ec221bb2129ab4b1dd90c05912d32c7a049bd8438268"
+},
+"mesh/plankTDown_prefab.pmsh": {
+"packed": "f3d7c54189859e1d5c99424a801f2b049cce3265e4b925f90eb84f53af700983",
+"raw": "408274ebe3a085630dd3e73d5c328c01b6f34f04805268c69935468f2137726e"
+},
+"mesh/plankTLeft_prefab.pmsh": {
+"packed": "d8bda39b1bd6a6bda1249e68a4aef8d0df472a0805f4cc85530e81564a609edc",
+"raw": "a8332b86fd6b94d84fc4af8fd4db6ce8f681d4dc84424a867bf1f99d18620349"
+},
+"mesh/plankTRight_prefab.pmsh": {
+"packed": "d61d7a7b99327a3515ce3e83294e27a0cb91db3890e8aac52f7127dd90e61d48",
+"raw": "29425c10102ce43a4c4d6bf7c96d537946f568f07e60ccc206eafc89bb26d069"
+},
+"mesh/plankTUp_prefab.pmsh": {
+"packed": "601b88e45af5905fc769eac4401c9fcffe1c9d1ed173546253be00ad87aa4092",
+"raw": "459dba6cb0d9c8ae830dfe33b50ff6332caafbc0b76e2bcc01f0b30bd1795b51"
+},
+"mesh/plankTurnA_prefab.pmsh": {
+"packed": "d578230117c030067eaea41437e5f3312ea8da459b1a9fd34bc44610cca7dd0b",
+"raw": "aec1f68ee52ae1fcaae3de9d9261ee83d7c5cd7fd44481bd91efe96a991d09fc"
+},
+"mesh/plankTurnB_prefab.pmsh": {
+"packed": "6b279d8033dc03fe0b623b5ff60885238a00d3bc79bd2fae65ca1a212da84a7e",
+"raw": "df096af74b85019b528bd0d70afb3e7ebeecda500f4ff53c86cbe0f1fac5b353"
+},
+"mesh/plankTurnC_prefab.pmsh": {
+"packed": "e0e64fa9f5fba1303b0e2e3a0168dfa20ec398fd295a022424d2f4b209ebd40a",
+"raw": "9623bb9a6323f4f3206aacc1843e8ba860d7efd0a1fb618bd52a500cac94f303"
+},
+"mesh/plankTurnD_prefab.pmsh": {
+"packed": "eeae701f583b868c3d76cc065b4724b06d345ea9147ef5c2064dc898e2a38700",
+"raw": "650ee97248d1ad9a6971c365df7d318988d4a805f5917dded9aeac72e5433eae"
+},
+"mesh/rock2_prefab.pmsh": {
+"packed": "7def7581903dc6f95e8bedef9784b99ee6e11e5c33edc797b9df0e7afeb4fc5c",
+"raw": "46358bba3b9a78dad05daca77002a9b89316ae6f73ba4de78e683a33cf77b667"
+},
+"mesh/rock3_prefab.pmsh": {
+"packed": "7c78a92c2e8d69b438e9301df56b58afcead5792429943ff08a5cca0f840c74b",
+"raw": "e0f671e3968e07e5fe865d0a5d7ece5e57ab6ddc75ff2bc0ac8c108af66d225c"
+},
+"mesh/rock_prefab.pmsh": {
+"packed": "878e8ed5d21b8d8be85d3cbbdd0c0f33d855e5793606ea2c6787153cef7ed32b",
+"raw": "2ab9469196512fbb8279d15070a1af508f967b26c63d51a0f77fc29c3db266d7"
+},
+"mesh/templeHead_prefab.pmsh": {
+"packed": "5a62c499468036144bf3f2b2d42d9620f5ddacc26be4cf6b7f184b3a8445fead",
+"raw": "01ee35aae6f5d920353d59df34c96986335eeb5398f31afb80fc03c066399692"
+},
+"mesh/templeStraightFlameTowerHighHorz_prefab.pmsh": {
+"packed": "011dbadd2969126b2bf16075c9301692f22658d9b704ed965da3e317e5fde4e1",
+"raw": "5e559d62e0e32a5ff2999a4e19e9ff7acd3f72eb781ef9ed23c1a445e009e137"
+},
+"mesh/templeStraightFlameTowerHighVert_prefab.pmsh": {
+"packed": "5dd89a03d2b656d0e85ae6e470f76baca801ed6f35b19c68d3c0b07f1565aeaa",
+"raw": "3604ba9b75e6229624e653e434e56edcab0e218fe0ccdc0429594ccc88a56b8a"
+},
+"mesh/templeStraightHoleHorz_prefab.pmsh": {
+"packed": "2927f3d901fac716e46484b98863a5ac9fc7e861637cca94ad5dca3f75bc9bc1",
+"raw": "4c388b7b2acd6afb56d4c98b8978f03e404639783b59ee20ca7605ea69dc2e9a"
+},
+"mesh/templeStraightHoleLongAHorz_prefab.pmsh": {
+"packed": "37682091e74e519d9801b353c78a6980a5fdd4084716c5508891e3baadd40fa9",
+"raw": "6d8ecdf006c4b21f176d6c2478c52e9c2d0a2ef3c79e385e761278005dddb21f"
+},
+"mesh/templeStraightHoleLongAVert_prefab.pmsh": {
+"packed": "6c2a5f17ad5f1d51079482572f52b16d71daead413c0d5a1a8907eac3878705a",
+"raw": "eba62d8e8b3a86e6bb0907df14ef3f5ed4e49d13313327ef04f766a67da3fd87"
+},
+"mesh/templeStraightHoleLongBHorz_prefab.pmsh": {
+"packed": "27660ce37d06f844d7571c916be326d3fb60ce68d6dc8d6d4dffe51a939252fe",
+"raw": "05caa39ff443f8579b8f3d01a3ab27308d1339bb72a5c6bcd3ebb610e486b409"
+},
+"mesh/templeStraightHoleLongBVert_prefab.pmsh": {
+"packed": "07b80b2172ee1edf9332afb055f9f2d0286ab01428b157e6796f283fac839693",
+"raw": "6db20b4ed8abc8db07423165a2b82132673e7b01de2749be1bd4b453e8859333"
+},
+"mesh/templeStraightHoleVert_prefab.pmsh": {
+"packed": "5f8d809c91ff546613642d0a00259f38042bf3b844070ad205ef4510dfacbb57",
+"raw": "70a0b53980456582f14f488aa29eb4102509eb8fe98cae652e3981e6b73855e6"
+},
+"mesh/templeStraightHorz2_prefab.pmsh": {
+"packed": "2bea1c578c6fc06be31284a1d24e5a89289a02ec6b1103f737f6a76194f7de46",
+"raw": "1078ccbceef5109f53c830817f31156a8205075d427bfde75e846220e3c12c65"
+},
+"mesh/templeStraightHorz3_prefab.pmsh": {
+"packed": "e9a22539a628641e2c41e7b03aebb57c3a68d1d18634766404403448c2b72c1e",
+"raw": "a689a8069a809d2e6efbcf3c02cc0ab1a0b93536b4011694be2a9d4ddaceb858"
+},
+"mesh/templeStraightHorz4_prefab.pmsh": {
+"packed": "64220c248a412a4140f5112d5f3e3606fee33c3a062d9a381c65447962d1beaa",
+"raw": "d049888eefd736df7e568664f666bed922d1af28d9a87db3007c46976758027a"
+},
+"mesh/templeStraightHorz5_prefab.pmsh": {
+"packed": "628cd80a1a08aeeca2bb28dfedbca107ea5fb032b22ff64a4159d2a3a1e9b569",
+"raw": "cc500d21029a3985c30b4c9cb4d2e8b6600ef86873950867ed493efbdb03a025"
+},
+"mesh/templeStraightHorz_prefab.pmsh": {
+"packed": "1c82bd30760b1e898ebb7bb3cdddce4fc7d6409db465a489a720640421ca6cdd",
+"raw": "2a64e49267b6ed182bafcbf619b017ecdaac51ec688d9bddcbfcb96e43320472"
+},
+"mesh/templeStraightNarrowLongDownAHorz_prefab.pmsh": {
+"packed": "409b8a51435ee734e1121e86712679467f28b2bd29b03379f78d9cccd7987be7",
+"raw": "19028753885968957195972313f715cae6a98c89693d83e74f2cc645b4e6bc6b"
+},
+"mesh/templeStraightNarrowLongDownBHorz_prefab.pmsh": {
+"packed": "c7cf8138ce7761233bc1f48549a8f5ab91ed28a6ea3f92c8691be942cbfb304c",
+"raw": "42297b2ffa057093bb0f9a474038a9920b0235751601abf96ab70a2ef66cf5cc"
+},
+"mesh/templeStraightNarrowLongDownHorz_prefab.pmsh": {
+"packed": "7e60e2a1d2e621a49d3a741bb2cf6e9ec0936ce715e214683045511507ba6927",
+"raw": "ed04d84687f7a7f7f5abd8f03f7da74f139aba6be950e0dfcbad1714b4c22ac1"
+},
+"mesh/templeStraightNarrowLongLeftAVert_prefab.pmsh": {
+"packed": "aeae5699b8acd0606a2f6d122b2437b1393a2adcac9b3fefea087c22e56973ba",
+"raw": "30ea23030be9c98fd0d66a9267bee950bba5fa1271b0bbc3ca414c92c002124c"
+},
+"mesh/templeStraightNarrowLongLeftBVert_prefab.pmsh": {
+"packed": "14da1f5db87c5c3ca57e74adecc1a82597a11bb83aa6786a2dd9faf84bd0d609",
+"raw": "ce08d2f3bd3c3888cc61fa73ba074bff3260c5ea1aba2bec15a0d17abeb084c5"
+},
+"mesh/templeStraightNarrowLongLeftVert_prefab.pmsh": {
+"packed": "4e17b600e5a093402c3c5d01b79f93b4fbee7722e2a17fb980b2c126d7a3ef77",
+"raw": "7e2055b1723676121f5d2422d5bc66e8b343cdea30b6b8098746d4bb525293f8"
+},
+"mesh/templeStraightNarrowLongRightAVert_prefab.pmsh": {
+"packed": "a0f965a79d61d47a639b84d34f7d23587cfdbc661cee1cfdab6089a182ab3f48",
+"raw": "a88a4e59ec8b85913a6dbb7cfd5aa93a5d82d69a2e3eba7f26c7d5a76935e92e"
+},
+"mesh/templeStraightNarrowLongRightBVert_prefab.pmsh": {
+"packed": "d8f43e41a75650cb7bae16e2fcb3e728ae92caa517b303b974b5c4162402e2ed",
+"raw": "1c1eec1734d173ed2c7497caec7413dcc4d2b14cfb0ab4df453de5a79d355048"
+},
+"mesh/templeStraightNarrowLongRightVert_prefab.pmsh": {
+"packed": "b693db62d40960c85c3655920858723d992afcb3aa4fe58980dae25ecd30d0e1",
+"raw": "68705bf7c9f8e7bd5418c7d9bdf070f0365b4dd6614709af99f680d5fdcc23d0"
+},
+"mesh/templeStraightNarrowLongUpAHorz_prefab.pmsh": {
+"packed": "61d95e2b9d02db14d4ad8df72893b9d7cf3cd760c249b97db6844e9d26d2dc96",
+"raw": "ce65cff98a26c5122dea83a96036e59fb856c5d649423ac7d70a7c39e3fd556a"
+},
+"mesh/templeStraightNarrowLongUpBHorz_prefab.pmsh": {
+"packed": "2ea9c689ec1eb2427e5c83be666a4493af8585a7665da79f2fc3328764f8484a",
+"raw": "88b81c7179904db44a733808375dfa7aa48943ba6f8e16aa88d9edf674e20071"
+},
+"mesh/templeStraightNarrowLongUpHorz_prefab.pmsh": {
+"packed": "2c4d82b188d4030926bd5a11dc681301081abbd707be068a18c68038bdcd3d6b",
+"raw": "bffb92a8dd23851eb5cd7494c98d0e1279e0e9cec95779e8d4c5fdf7b544518a"
+},
+"mesh/templeStraightNarrowSmallDownHorz_prefab.pmsh": {
+"packed": "c989e4394fca941a017022ebda98d0e098ee2fc17b0f8c07a0418e8528d4b466",
+"raw": "739650c4248ee2f21799d752335c8492b0b6ae9a8285e07d64f48e648262e975"
+},
+"mesh/templeStraightNarrowSmallLeftVert_prefab.pmsh": {
+"packed": "09268c5d46519fc7860ec65d49e919a13926a78af03d0a4360d5d1d7c7e9c71a",
+"raw": "8b5b03d6a75e4227a66c845e59f472bec0773ce1db4fdfb38e0c95c683df1b8a"
+},
+"mesh/templeStraightNarrowSmallRightVert_prefab.pmsh": {
+"packed": "c8a470b6299e46783c15c3ffe1a6342f3217a485f3ca632461895b02718fddd3",
+"raw": "4db1e5c8743be03ade086b739815cf6ef6328a2e5c4562f32327b46b9fb21317"
+},
+"mesh/templeStraightNarrowSmallUpHorz_prefab.pmsh": {
+"packed": "b0796004e6c1daf44c0459d03dfd1ce9d81fb8edee8bdc542aaacd7d0ef1eb3d",
+"raw": "5f382687590a7d94bf489adad7518a10dc478c83ba4cab014c5780dc2e223a42"
+},
+"mesh/templeStraightTowerHorz_prefab.pmsh": {
+"packed": "5b344f4af55afb74585e5f58b3358e4da19d7ffcf8e3a9994f6341a0883e2921",
+"raw": "f4e3c2d83f479629cee8178c2b1af58e39380443efb0b47c0030becd986b1531"
+},
+"mesh/templeStraightTowerVert_prefab.pmsh": {
+"packed": "309e3437611063c14a828f8c5cbf304d4b33be4548b603ec6d677dbd9b020156",
+"raw": "0eaed12200c906da0ca3be5f969239a04b9200a3e832121acf3efa1939a9806c"
+},
+"mesh/templeStraightTreeJumpDownHorz_prefab.pmsh": {
+"packed": "2cc56886298c855936f747d05484a6cbe651adf77cbb7ce415bddb0e85ba7781",
+"raw": "74dae75a39b99b9583f0de5dd438aaa36eb157a7764c05a05c4eb1ca7834aaf0"
+},
+"mesh/templeStraightTreeJumpLeftVert_prefab.pmsh": {
+"packed": "255b051c7077e4116a58dd1a1adf5dd0e7e9d373a81ff8f85223aa3f79dd1827",
+"raw": "03cc2ef06512e3b8e561e864edb0ee9cb060fd522d6fa5e2f3e149e3c193ae40"
+},
+"mesh/templeStraightTreeJumpRightVert_prefab.pmsh": {
+"packed": "b116c1cc23ae1e87e183e790acc755c0ee4650815e533e7118cde08a1337477c",
+"raw": "764c8da5e21b590f91bf5e5809d326eea89fdd09368d240cfd559fac938d4686"
+},
+"mesh/templeStraightTreeJumpUpHorz_prefab.pmsh": {
+"packed": "fca37d9dfa25bf16c7d4de9ea7ed3014d9a8dd06539eaf7fdf70754562a455cf",
+"raw": "3275a996b1d7832a646471a28f5946feac5134d0a829cb229274f9cd4d3d0452"
+},
+"mesh/templeStraightTreeSlideHorz_prefab.pmsh": {
+"packed": "603540e2540edd95ede86e7b06fd635973cee34c4c961ef85b8e632d7de9beac",
+"raw": "2335c5f385f9d6021282cfa4784f84e637715961d8e4635ac91cf771397daf8a"
+},
+"mesh/templeStraightTreeSlideVert_prefab.pmsh": {
+"packed": "5dd43a6f4cdffab5352ba66c02439451c9325142e82dd82d6e94fb175e22e2e3",
+"raw": "72a23391bedfe51b40e63b7d9178d2f938c98cbea044c947f32b04421703c0c6"
+},
+"mesh/templeStraightTreeTripDownHorz_prefab.pmsh": {
+"packed": "82566d5c17e49f34f1ee42f772c369548d0b5660a02d260b993a311eb80c3a3f",
+"raw": "656bbf95ca73f8dba6b6072d4eba2ef8499a0be46caeb11f8821cb32a2fe716a"
+},
+"mesh/templeStraightTreeTripLeftVert_prefab.pmsh": {
+"packed": "63dd045abe06f79b6e124b4d76847016380d208cb6727ef3e381df046e62133a",
+"raw": "6215280fbab3d1a5fc67c357a4fef73016c443a82cfbc683afd44170176a9e48"
+},
+"mesh/templeStraightTreeTripRightVert_prefab.pmsh": {
+"packed": "7f4bce80d776f146cbab668f9eae3442383d61b851ad8bc883f101456270b347",
+"raw": "2bc1e0a694dd902a5d339caa35b194a50a7168092119ce2a2bb8532fd0025e86"
+},
+"mesh/templeStraightTreeTripUpHorz_prefab.pmsh": {
+"packed": "8db13d19d35506b0453a44bf74cb3bedc78439262fc91bef285518451745a357",
+"raw": "754457a7f5ac63cd618157302eb69ecb93da051bd235c458887af7ae95aa951b"
+},
+"mesh/templeStraightVert2_prefab.pmsh": {
+"packed": "594cc5a2efab043b70777d4ba0bcb428f4fac730ce30d5bfc21ed5450073fbad",
+"raw": "ec23b7b6c4135d271a003517a86cdc71c7d9626bbd4e8c3102a7e6835e225905"
+},
+"mesh/templeStraightVert3_prefab.pmsh": {
+"packed": "da34fa5317e1ccd2ab731fa02e56c6da35e62726d3265c30a9aec5cc8b4d3300",
+"raw": "7c78e02e9dc542478146bab39fab6cdeb16003edd77cf69791f98aa400ca4b43"
+},
+"mesh/templeStraightVert4_prefab.pmsh": {
+"packed": "94ae979b7ca87dfad14346547568016ef6df4876d2cbbf773d796d61eab5a676",
+"raw": "aa2518d5f53fad31b719bf4ab1cd0b0fce00b80ef511f3cf0491628f9e0d90ef"
+},
+"mesh/templeStraightVert5_prefab.pmsh": {
+"packed": "8ddb6bc9cc621250a7a3dcc513ab6399c6b9289efe17e1b4d764fce48a2d838e",
+"raw": "61bd467a5076f0e5b74b3086dd5fcbf08383607141ec9668298f50d76664e348"
+},
+"mesh/templeStraightVert_prefab.pmsh": {
+"packed": "146f9faee88899c1901b43d3c30d0fd5d43586506f1b76f1f2b61d413f8f8d28",
+"raw": "f8c26cd9e799541c0ddac4f5f3d0dc0647895c0937fb1688294645647789d93e"
+},
+"mesh/templeSurroundings_prefab.pmsh": {
+"packed": "9cef23440535ba18c570f84a0784f56efd69cd25c44cf14f8e9e4dbe4c62c2b2",
+"raw": "ca0bad49bf8fe4ab809a7a00efcd43fd1e87238d6f1a5447762002ed8e73ca96"
+},
+"mesh/templeTDown_prefab.pmsh": {
+"packed": "d7a180f147fe029af117a4983d9cc975e2094ed8998d61a10da9b7dbbff1cf04",
+"raw": "c3e3c15f54b09cc9cc0eba26d74c547af2c653437f363975712b3917b43497ad"
+},
+"mesh/templeTLeft_prefab.pmsh": {
+"packed": "7a0800d52b90d1200747a09841fc8f90fe4fad9b1a3d688e8b38d1d8bc6d9c5c",
+"raw": "857d2c61dee3f0aa2dca5cf889d7083178af7e0c6c34c6d10f08bf14099d006b"
+},
+"mesh/templeTRight_prefab.pmsh": {
+"packed": "a9c3603123f27d4f8bb623e62387e40672a97e9014b5ea86ef5d92082d96c755",
+"raw": "dcf07c4d2b230baf7944094d511e00b594eb957658a166f6513f10c64b885b76"
+},
+"mesh/templeTUp_prefab.pmsh": {
+"packed": "3d0a478007f430a6b6db4c2b9a452a3c4f9736b1bfaef2b64286b24fe4b8ad4e",
+"raw": "3eef71f6a8814b128f4c1dd694a9e45747272818a13877759aab071f93464562"
+},
+"mesh/templeToPlankCapAHorz_prefab.pmsh": {
+"packed": "47bfa7aa3825004785230c76538dd48fcfa57fffe389befafa5557dd52e1f948",
+"raw": "1d6651c758055af50d6c8d2f0fce1c81a20c87dd29c9632af7309d5eaa0e9f61"
+},
+"mesh/templeToPlankCapAVert_prefab.pmsh": {
+"packed": "bb3c5cf7bab0927c271ecfafcbc0baa6e231f3271f9a72d5bd1af10ece15f497",
+"raw": "fcdf485ed26c89e9cf011c09851ee1e8176d840ca4f5dba838a1015fc1424ce2"
+},
+"mesh/templeToPlankCapBHorz_prefab.pmsh": {
+"packed": "73ef7ad9bd9bad2114b4a102cf618c1be23d9863058474edb31d807571251ade",
+"raw": "64791df0df1f8fb0096794e09a802a81d5c1ba5043b6f638a92a3fcb69aa2f67"
+},
+"mesh/templeToPlankCapBVert_prefab.pmsh": {
+"packed": "94c4ff0281f344e31fefec4a08e788f89cfdbf3b5cddd45ad19957a363a64f98",
+"raw": "9bdda3d33fd22795a95ef8e2f5bfbe3e8fb6a289c8e096a683390403a6c81e80"
+},
+"mesh/templeTurnA_prefab.pmsh": {
+"packed": "027c68db4934460694f79f91d8e39b1b63971efec14e9365b2d2fb3c5a7d87a2",
+"raw": "4b35669187ba912a3af2ae9988917da1ab12a45de41c517c59705bd107c3d3db"
+},
+"mesh/templeTurnB_prefab.pmsh": {
+"packed": "e81e3184a96bb88a859bd63c3e4b354f5c2603c352173fef84d8b46ce394e670",
+"raw": "2758de8013c484669a8407c2e7496fc503117bfc4df7788193bfcb9080d88d24"
+},
+"mesh/templeTurnC_prefab.pmsh": {
+"packed": "73e2f15a4f087d50d66177783691d6c8e9f8bb730907d5770f3c928bd4c93cf4",
+"raw": "df5761834476234f698947f2066d3f80e9bc43a9cd95fdbf8ce4ba43232a7a7b"
+},
+"mesh/templeTurnD_prefab.pmsh": {
+"packed": "bdbf2535bca8476ebf0f996ea520229cfa22c5e9f27e25d47fb9be776dae05ea",
+"raw": "dacd1e882494023f16a6142a6d787f27e780131fb8f5a8d8caa68f7e088a0bbc"
+},
+"mesh/temple_prefab.pmsh": {
+"packed": "c08149b97117aa9aa6eaa3dc605d0f29e2ab52c458512db612337c5dafd12ab7",
+"raw": "9119fc2e5184a4b87406537f3098354a8cf5c77ec1fc9d0e1ba09425f154e3a3"
+},
+"mesh/treeAlone2_prefab.pmsh": {
+"packed": "1e55b43dbb30698f14f5cd113fd5c28fa484322cb699d5dd3564db26d9aaebac",
+"raw": "4f6131c42648fe75dd03777499d4cb39a768316885bf8dde4008af6c4bd4d744"
+},
+"mesh/treeAlone3_prefab.pmsh": {
+"packed": "1f2ba744db2f65aac736720626509813170ef4f1b33489c4edbf80299f403442",
+"raw": "d6c4c393bcd0769d57c33e1e92fb01a1aa9c6a20547abbb0b54d85c0780e495e"
+},
+"mesh/treeAlone4_prefab.pmsh": {
+"packed": "e4ceacb4e34fa2f88071f4c0614f8a567a3f58f0898539bfd81d425c7c07ce7a",
+"raw": "8c613e84a29c1bea3327d2be99271c58bff67246e6b5ef8a6a7d0d6f65f759e2"
+},
+"mesh/treeAlone_prefab.pmsh": {
+"packed": "8415c2ce7f92d3def7b0b48b2e022540da55cec309d52d0aa088fef28f864399",
+"raw": "cd0527ce074dfdaa11eff0120c5e2e22a15f1423a793d3b0109ad1216eea7620"
+},
+"mesh/treeJumpLeftVert_prefab.pmsh": {
+"packed": "eb9c615acd52750f2d4cc73a700a38ead566a2cb7febc1a96f653c3a3784b74a",
+"raw": "e064d48ba5769c91123152ab4502e154657377538fbfca3b3012070d544f0ef5"
+},
+"mesh/treeSlideVert_prefab.pmsh": {
+"packed": "88ba9067d197849f3a0decfaba707c5deca2bee136ce2392631f4e11df7543e7",
+"raw": "7d5332e60d4138aefd3f91160d91041d3e4770d83e36a09d578847dd2022db27"
+},
+"mesh/treeTripRightVert_prefab.pmsh": {
+"packed": "60605deec10c319aa1f53b870a25fb95c13f786e51c8ba8a5b5d9669ba010175",
+"raw": "5bfc686f0259c5a6677f05da26bed4a1bce15748e31261f8cea6219fef5220ba"
+},
+"mesh/water.pmsh": {
+"packed": "d896ab7aab95f1fea2764f14c8b147dee49d1a700fab96c2efdcd6cf44f4e885",
+"raw": "6ed83935795a04dbb38ff79086ad1e12bcd80577906099f0f8e7a80255115c2b"
+},
+"monster/enemyTexture.ptex": {
+"packed": "eeeb64bcf538e896f8876f6fccca9c435b1a5e61121e0672b1092f2d3265da4b",
+"raw": "695ddeb7e18f28e065f77193b1322b7ff304fac8acdb05337902bb6fcc700f99"
+},
+"monster/monster_prefab.pskn": {
+"packed": "02405cffd6fa77b09e08a2890ff2c5121fe49ec2a4463cbf69f4467e27ecf6f3",
+"raw": "0c0abb2597848e633107924d30303ad2aa5d5a2a7634cb49fc5daca361f65a47"
+},
+"monster/monster_prefab_Run.panm": {
+"packed": "7eb995dd0d9efaa0593bea3ee2d5bb46d8e9749cd32642636aa1d39e530ddb57",
+"raw": "f0e9d9e82f9f0a95933c6a0ee4d08f76bdaa5e94fe222487038868cfa907a165"
+},
+"skin/conquis_Export1_prefab.pskn": {
+"packed": "ab215ef0fe0d297f80b2437423464e21507f35c0f22a019d3274111f0fbffe4d",
+"raw": "0ca2671d55d0f57699608848a6a1dd6c247d67cafbb80c128eb06d569c68385f"
+},
+"skin/conquis_Export1_prefab_Jump.panm": {
+"packed": "c5409859397322d3263ea4934342cdc7d85206c6712f972221ae1ec5521f86d6",
+"raw": "24fa7549e3953d6dd6e6f7efe320b3e32fbaf19831991a81b3cdf1106e8d19aa"
+},
+"skin/conquis_Export1_prefab_Run.panm": {
+"packed": "a2ab8ead7f9802d77372d70e959b514347cc3c723d92a861f676576444ca0ef4",
+"raw": "dc3d5b2854ab89ef0aaa4da47023ea8bd17d30ca4673184703ded4fa24ce07d5"
+},
+"skin/conquis_Export1_prefab_Slide_Loop.panm": {
+"packed": "d8a6cde82bbab04029f72cf2362c4b6a3a68c73c2f675d925737bb7ee025fe37",
+"raw": "ec253d81555cd6442d8bd404e6534c01c74f378bcdeb1a6e1aa80f23fde19bea"
+},
+"skin/conquis_Export1_prefab_Slide_Start.panm": {
+"packed": "1cc41460e9ee17bfbf1cd18122d3b23237ce78edd571f55d1ff1973d3f5a0528",
+"raw": "314d50d64ac0309f4f7498c1538898e5d232a18544f245eefa155426433d857b"
+},
+"skin/conquis_Export1_prefab_Stumble.panm": {
+"packed": "045d638acdc1ece7c88d576b6229eade95187dea8d4c8bb8e51acc6effad04f0",
+"raw": "00c890118974e07332791dcdc2aed4153a52c1b45d204e3e026097ce2627940d"
+},
+"skin/playerTextureConq.ptex": {
+"packed": "bf2e56edef606d177fb6be1756d576745b435944a1b9686bbfe555e7394cee62",
+"raw": "e8b225aed780f6612e030cc3d480c28cb2f51f0c985516ced0ebb23df5ca8251"
+},
+"snd/angelWings.psnd": {
+"packed": "276f6bc0fb0359cb937d29aa515ac9b64d984e6147b8e9223b27e4300170b3bf",
+"raw": "419a4a4daa7b049c18dac64e7a7dd60cfbe016ae786451848e8212d1fffd7f93"
+},
+"snd/bonusMeterFull.psnd": {
+"packed": "9da2f9ace287b0691221d2a3e4123e8cae504803a043be779e2cf255b2f0ee2d",
+"raw": "9473de2046b7808891078208cf9b435849d827723cbf666d9b691300ae44b288"
+},
+"snd/bonusPickup.psnd": {
+"packed": "21ffca185dcd67f83c0d2e71a48eeaf770e1007e0cedfdf03e5abc750281c2c7",
+"raw": "749bcffaab276f3e1e4f81e894aac32c9b5752bdb1a7677653bfc69237e07dd4"
+},
+"snd/boostLoop.psnd": {
+"packed": "8fa19b9862380aeef722f7adaca8231f57edc914b6aa43afff9aeb77be6787ea",
+"raw": "d26335cc9d184d62fe4b708e3d462225293ec435c24b0112cd32bdee748605a8"
+},
+"snd/buttonClick.psnd": {
+"packed": "a08247501b72c5c609b92ca952c36a782bb887a6e90c6fa9bd567faf7de6aa29",
+"raw": "fb4e0d439038c33b95cdad445549227d6a1285b500852fa6c9663e06ca804b54"
+},
+"snd/cashRegister.psnd": {
+"packed": "1a8f75315a2b30ce9424d47729c304976706c962ed492c02878927cec60ca7bb",
+"raw": "2376cab0012705ad626e04c86b985c7dcd778070767fd6140888173ddb42c1c4"
+},
+"snd/coin.psnd": {
+"packed": "9a5cb314edfbe515ff149a221478c991b157311618c3c2ff63d418e5e0b2da8a",
+"raw": "40e7f17a3e5d6791d9bf2ab2d6893e05a8889767a327fc762d656cbea3e1b639"
+},
+"snd/cymbalCrash.psnd": {
+"packed": "92db0a40a3714110b961c5827dc8673167394515d5d6595d2c1a588e93fb78fc",
+"raw": "343293babc80a245173a34cb235ff3675b66b35d74180ac990601345d882c6a0"
+},
+"snd/footstepsCliff.psnd": {
+"packed": "86d54528160bb8b7af7deebd45d04c9ca0c064e0d5a604bcc84252399055cb30",
+"raw": "694c0aee7fe2728b05e38dd1528b812e64aa8dcb4b9f266f8491b21b74990d2f"
+},
+"snd/footstepsPlank.psnd": {
+"packed": "2c090e228d592330badebcbff4cd1954ad3c585b577445296354b414edc35b02",
+"raw": "bdce2d7831df8f928e642fea9f98710a54a8615c21929cf9a0591c861b6f347a"
+},
+"snd/footstepsTemple.psnd": {
+"packed": "b13671aeb3eae7511bb400073535f9a9e84f19cc3f0b9c7d50686be902795c18",
+"raw": "b14eb9a07a29047b1e5c5e13b0f018e7538c1db0265caa7d6c609335857018d8"
+},
+"snd/footstepsTurn.psnd": {
+"packed": "62de2d5cc26d5a1849747ad0c34759cb912bb2954bd52a569509732515015dbc",
+"raw": "b8a19fc101e8c69f42aa98b6169ca461bf9cfa753dcd2ca39835134458242dc0"
+},
+"snd/gruntJump.psnd": {
+"packed": "f8e1d820ce23d6038dfd2883ff40b8c27050809aa674481b587f88a8a857d8a8",
+"raw": "50c2fd97364eab8891a0feaf453199cd5ca9ef3f4d919dae4b60e240b618e79f"
+},
+"snd/gruntJumpFemale.psnd": {
+"packed": "eeb1404ffca02296097c942fce42ec8fedb1a62c8f7418d24a1af4f42768d8a1",
+"raw": "0fdf3f37d0333b75a4de2934849effa66fef0386a10f0f0c9da335516e54ae1a"
+},
+"snd/gruntJumpLand.psnd": {
+"packed": "07defc548907300da79126bf2fb56a6c7a59d97944708691b2e6d8317d17c0ce",
+"raw": "e9d1c12fcf9cc878492bca98b410c74333e1d96666300f4b04199d2d26767317"
+},
+"snd/gruntJumpLandFemale.psnd": {
+"packed": "cabde4db65fcdf4ba6e7e0ce245fe4fc95b1ceb2ba1bfe4d82c8d47b3cfdf93e",
+"raw": "85b1ee9ee5d581c835cddf4355e52fb552594e082f19e1cf1a73b8ce22456853"
+},
+"snd/gruntTrip.psnd": {
+"packed": "8411fe4a99c35e04a0f8939a5ef396e4cdb42599e84615fee625be2dce162ce9",
+"raw": "c0e79d413397409cd82b021244f00ea96c988a6110f40335e4233d4bd5a85c2d"
+},
+"snd/gruntTripFemale.psnd": {
+"packed": "23d2aad3281c9ad7e05c7b7684c2df16ff0b0f51dccc0d552a7e62abce6e93cf",
+"raw": "488f7157c8f7f8da559ed526f67e80b84de90a90dc4f3a8a5799561c861a7ee9"
+},
+"snd/magnet.psnd": {
+"packed": "0822992407c7ac06176dbd2848bf01e4ef6a2d153fbe90c549db820bfca48d16",
+"raw": "ddd0aa20cb3de5c08bc5bcc8f7508f5526fc726254a7f8c9b34ae3f3c818bd21"
+},
+"snd/monkeyRoar.psnd": {
+"packed": "b34f7fd6d1f36c16e00a79ae4466c13a2923c85ecc5ddadd2def8a8117af6161",
+"raw": "51685218c46836a91d8c1ebcf4047c0174419ee476f5608c304a339ea6b6ee1a"
+},
+"snd/monkeys.psnd": {
+"packed": "b79842dad0b576a71319adc16529c4ca66ff622e695dca6dbe3e803ce38d3ef9",
+"raw": "91bdbae2fd688bec4550345d3d3c1554bc284db95535255ae42af236af780831"
+},
+"snd/music_game.mp3": {
+"packed": "38eec1fa7ad6045c9c6eb564f0129f67646eee29900de5ffeeefa49683f30aa1",
+"raw": "38eec1fa7ad6045c9c6eb564f0129f67646eee29900de5ffeeefa49683f30aa1"
+},
+"snd/music_menu.mp3": {
+"packed": "2a8470977591d2422a11925643b40ae33adc10922ba4b15613683112cfd0008d",
+"raw": "2a8470977591d2422a11925643b40ae33adc10922ba4b15613683112cfd0008d"
+},
+"snd/recharged.psnd": {
+"packed": "e59f75ede111e5158edf5f596414e87863106931fb6c7521598d2c0ae299d696",
+"raw": "107d992a789032007bd60855c47f6d230639f6508d5284e7dc76a76569b58d8d"
+},
+"snd/scoreBlast.psnd": {
+"packed": "1d4362a68653111f6c0629ad087cff14a3b81a8c3a2ab76a4ade794dad38502f",
+"raw": "7a2fec871ea63453319863f5a5986f9d8f764397842bf5183fb8de538ca01783"
+},
+"snd/scream.psnd": {
+"packed": "0f8b630b6e24dc6ad473416770ff188cc79a112c99ab87cb0ae9c776cffce0ae",
+"raw": "89313417e4c2c7de6cfa9799738ebd3b8ab7547d1b0d0b8855ad2030802338a5"
+},
+"snd/screamFemale.psnd": {
+"packed": "2445bc5bca6b88f7f22366b883a8ab2f234b749d400035f462616eb291b9c223",
+"raw": "9437b048beec4e2eedc277d92d190420857d9c6ebcf3fdc3ea09b29141d1365f"
+},
+"snd/shimmer.psnd": {
+"packed": "b9d93bad5d03552c1d26c94b6e66729f7ec3bb27d9715707b39701ec7769474d",
+"raw": "52318349652413320921f80d5cff36c36479ac8ceadeba317adb8a1682c6e3e3"
+},
+"snd/sizzle.psnd": {
+"packed": "d20fb1d9accfd0eca6a66ccb54e7bcb0d77fa14eaaea20d96fa71af05951ffe4",
+"raw": "4f62dfa4ec4dfc6112d3099fe2a96398a1674cbfb7d591a14bd2d7b6e8a992e0"
+},
+"snd/slide.psnd": {
+"packed": "9ffdaf307b9891db8070403b17cc2851de2cbd191c59b8c6c571fb0ab8ac5d43",
+"raw": "6a886ecc89a0bcfdf2b459995b22aa61d685cfd66f53059348b8e75a6ade8855"
+},
+"snd/splash.psnd": {
+"packed": "ad725edef4a6357ff298ffe23e6b89ad670d256aeeb8a076aace327bc2847a8d",
+"raw": "401c2c7fd4819f9ec9209b7e7b738aa884af643e75856d3a3003d6aa69843d40"
+},
+"snd/splat.psnd": {
+"packed": "391ccfe8393b699a9242fe720452908903af70058f6bce775cd46bded5a8c5e0",
+"raw": "682244f955d204a5a0fbba4f7ab3c7eab1956fc479919fb446f5e90200e78a63"
+},
+"snd/splatFemale.psnd": {
+"packed": "da08ff8e46f97e0810ebae106cc58502dc98aaeef00c7402eba9a0b6ab1e3457",
+"raw": "4194c2d6a441fd800eae2768a49e717f23b9357ad5a6a47f8d4de3c9e966471c"
+},
+"snd/swish.psnd": {
+"packed": "d176db6393012fdf494ea05775e95069a9ca3896a55c37d551cb079a8bece73f",
+"raw": "0a9305207a6832a5b3571c5780c9a60bfdad0bc147d4a8bf9289eed553cbdeb0"
+},
+"snd/woohoo.psnd": {
+"packed": "aa5d55ca7d2665c603a3f3203b757b9e25fc8737fe924cd016e32fbd4c80869a",
+"raw": "e45d30240e967a405cdcdcc96af843577a94dc329b813246031a2828cb55811a"
+},
+"snd/woohooFemale.psnd": {
+"packed": "348c0235b871d73b2715d7c08e92d995fea861d3cb87d97d0799475608f55aec",
+"raw": "624e42aa87e7da5c258862c5ecf352598b2412cbb5b4dd7cf6d0ce8f57ef6376"
+},
+"tex/Box01Mat.ptex": {
+"packed": "7589ad3b591f2076e34931260c6652503b92209f924a85981825d7f70418a9cf",
+"raw": "f7b8abe15bd371aa1f3ee3bf44fad36436eec76c9a1f1dbe0bfab20c5071d8c7"
+},
+"tex/Box06Mat.ptex": {
+"packed": "7589ad3b591f2076e34931260c6652503b92209f924a85981825d7f70418a9cf",
+"raw": "f7b8abe15bd371aa1f3ee3bf44fad36436eec76c9a1f1dbe0bfab20c5071d8c7"
+},
+"tex/Box07Mat.ptex": {
+"packed": "7589ad3b591f2076e34931260c6652503b92209f924a85981825d7f70418a9cf",
+"raw": "f7b8abe15bd371aa1f3ee3bf44fad36436eec76c9a1f1dbe0bfab20c5071d8c7"
+},
+"tex/Temple_Run_Material.ptex": {
+"packed": "13f49d2c2272c4a067b25884fd525eeb74a9b57b09779f4ea9df3c02aeb65395",
+"raw": "40c02f4bcee81b85985a7f27f1a3ee81a457ff5fccfc85b05b978c9187a2d161"
+},
+"tex/Temple_Run_Material_q0.ptex": {
+"packed": "6721adb124f85713885c6f723b456fa07530a92ac85c3ed7dd72a9ebc4d2ccb2",
+"raw": "01fad45c0bc045fe8e41041cce64edc649cb17e52952464ce4cc2a066d554eb3"
+},
+"tex/Temple_Run_Material_q1.ptex": {
+"packed": "315de18546ead5bd10999f4ed3643a4b5b595825083287f3a7330373a4336d41",
+"raw": "e7e1002e9c663680add0e0f4057368ee6f0e3eff24e1250fe7725c659a394ec4"
+},
+"tex/Temple_Run_Material_q2.ptex": {
+"packed": "95a67b0dc37daf31464619655fe3034d602fba4ebe7176ba58abc6f3e88d443d",
+"raw": "c08919fa91cfdff7c3f196467ed9bb0eb20c88d0ffa8216c7dc43b978f3acf6b"
+},
+"tex/Temple_Run_Material_q3.ptex": {
+"packed": "e23feb8a4168345fe74ee39a36d765f78d6441f8e8cc9848869deae36fab62b9",
+"raw": "29e358fe452e9eb3dc108b1b0d924935cd1ed04fab4760628fdd00b20005421f"
+},
+"tex/Temple_Run_Trees_Material.ptex": {
+"packed": "35caa226b7c2c804f4e3a1ffdffa7be9d069bece15ec848c2de081e12d99914f",
+"raw": "45d976a8e1f852356d2e2bc3306766334ad6c143f509074a24895740d6c8fc5a"
+},
+"tex/Temple_Run_Trees_Material_q0.ptex": {
+"packed": "35485fc1de335aebbb879bcda1b8c09f01a739cd7007dca6ddbae6e5c29a7fc1",
+"raw": "61441c56baf14d1bb11ac1940434bc5d83bfbf5a9135149b5f9ada37f4c2d6a1"
+},
+"tex/Temple_Run_Trees_Material_q1.ptex": {
+"packed": "006f32b78c5d1bb535a47d2d09c497a24334dfef922b34f31de81e0117ac8e18",
+"raw": "064f9af6805701d44cd1cc49e34091c3825765eb7ea17f116bd6a4ce60b3f2f9"
+},
+"tex/Temple_Run_Trees_Material_q2.ptex": {
+"packed": "68640efc122d993faa17577f22c0b26294cf012b310e3dba9a22bf8665825653",
+"raw": "f60f4f8bfb6a2bb520fe1f7a8e70d6f333db5917554b09097061f14b7bc14e3a"
+},
+"tex/Temple_Run_Trees_Material_q3.ptex": {
+"packed": "53890fdf9f268af9f2b8965c2c011d9d0635c75d4d71803ad8e4a86737c37637",
+"raw": "51a016d1f97dba23b50d6add4254f134324e9ecdefa19f063bb2a7fccfc56bfc"
+},
+"tex/deathIllustrationBigBFall@2x.ptex": {
+"packed": "feeaf42f6447bbcfbc31020dd7f732a7eab1d02f14f1a9479720508898bd5125",
+"raw": "8dc58eb435ddbb91284a4244eb3311dc3c7e41fbb1e1c28a8548d484cac5765e"
+},
+"tex/deathIllustrationBigBSlide@2x.ptex": {
+"packed": "2e707117963aaf8990ca263f3ccede817684bce59b7f518dcd3f303c7183556e",
+"raw": "560903755ad65c391640185f694a301f1f61dbf6b7b7f14344133fece007b158"
+},
+"tex/deathIllustrationBigBTangle@2x.ptex": {
+"packed": "09140d26cc9ae1240d522bd37d2cf70a97332543e4c699a3148a644dae4e52da",
+"raw": "49aceaf4d37f6acc7a6ad0380b24d58018ebc2d0540c20df4fb570dc9dba2fb7"
+},
+"tex/deathIllustrationBigBTreeB@2x.ptex": {
+"packed": "adc93aa8d1d2fc12590de6e3c91a6922b9f14a384d21daf1346a3c0d30860b6f",
+"raw": "d15aafe4cd4ba238d096920f4c859159163a8af8cb8b05b6e249701ec6eac0f0"
+},
+"tex/deathIllustrationBigBWater@2x.ptex": {
+"packed": "8555222677e23a6b44197808a7fa9513a15b86b9e71897c73b0369db2ef5afd8",
+"raw": "e3107abce2260c5fd3e0be6660819d26a9d5c519f21e442a97ed0c10f7250267"
+},
+"tex/deathIllustrationBurnt@2x.ptex": {
+"packed": "39893943690bf8ef57582281577eced567cbf09ae0caabc2b03ad086a718e367",
+"raw": "41faf2c6a86dbe232092f681ee22a062c1d54ed64615d9fe5b4b3b0faed15afb"
+},
+"tex/deathIllustrationBurntB@2x.ptex": {
+"packed": "049daeb3789607eaafb6f399c37d2c5593a5a1fb35c25b511b1f96c6d949d422",
+"raw": "0c86d6c6915f3728578395dd1b2ace7348771529c1ac9f3878096191b8aae98c"
+},
+"tex/deathIllustrationChinaFall@2x.ptex": {
+"packed": "a15461d395709c04bf352acc566902ae591915b1d4c99a3d5f82f9a77c5d946a",
+"raw": "5c8d5645bb8c8647b93bcd5a45238d026edbe914bac58ab9177b8d2b6f46a2b7"
+},
+"tex/deathIllustrationChinaSlide@2x.ptex": {
+"packed": "4b8505976e94472e66acda36186706ed89ff92ab68089e7870ec12a88072e366",
+"raw": "8d069bbc939419d32c3839d4348dc684bda7c5c3cdde1df2969a7466a94ac969"
+},
+"tex/deathIllustrationChinaTangle@2x.ptex": {
+"packed": "a3004e0facecd71dd42d07552adb92283c9b77104c26b34d894e5bbc6479eabf",
+"raw": "0d72ba134f03bf5dacabaece29172eedcc486dc904cccaa27a1a7a97347b2eee"
+},
+"tex/deathIllustrationChinaTreeB@2x.ptex": {
+"packed": "32bb4f231a29bc367cdb648e86850a01d82d30aa26634ab31fdeb053278ca69a",
+"raw": "6bd4360af4f81ca57581c63f9382edd9144a64a0c8447ada1ee7cb567f03b1cf"
+},
+"tex/deathIllustrationChinaWater@2x.ptex": {
+"packed": "fb25e1c64600ac147e04be462eb4ed8ae974a3188433da469e9d9298e7ba4931",
+"raw": "0f960a1bafd2dbb706325ceb11f6bb674671674766ee5e0099767cb541033509"
+},
+"tex/deathIllustrationConqBurnt@2x.ptex": {
+"packed": "d106e26322d2304c04023ac1dc5acab71e1729598660a45dd22aaa04ef201d2c",
+"raw": "f10574b32062a7fbd20f417ac7bfedfb9c56347e806a08a13c1d346031ba1766"
+},
+"tex/deathIllustrationConqEaten@2x.ptex": {
+"packed": "6088701bb8a191ea063d1d748cb1117c9fad215e564969dfb3ed9d1fb8ac0df8",
+"raw": "ae7f3025b8635ff00d50bcf33cfe197aa33ca58a03ec945668fc5261fccd5a4b"
+},
+"tex/deathIllustrationConqFallB@2x.ptex": {
+"packed": "84df844f43445ef3e34e5ed8ff03d4d5855c9097891d96f86821c12d59b3d109",
+"raw": "d7032c0a7c64d21b37e3604a5ebd960a1f83dc7a0070c019f0cac7c374bae1fb"
+},
+"tex/deathIllustrationConqSlide@2x.ptex": {
+"packed": "91eb2b7ded9cd827e4ab6aefff8deeff80e7b13a24132cdf873b75d3a3864a08",
+"raw": "63a7cbbe0cfb5718f25b6690f9d63f33b190440926adf5f0c384a09602a8254f"
+},
+"tex/deathIllustrationConqTangle@2x.ptex": {
+"packed": "cd2b8156f86fd3b1fe1b116a7a1625294dbe9d22411bd9b85efcb10cbb0afcb0",
+"raw": "ee4bdd186dd46d4cf2a87182bccb43c830c652bebb1e565c91dc9b78373ba41e"
+},
+"tex/deathIllustrationConqTreeB@2x.ptex": {
+"packed": "03631aded246378173215fed5a6dee8e3e09cdc7a81eead2adddd231e480d8fa",
+"raw": "1be0a34f44de888b6009fec00b9e56c38cfc79b0442418b94c89c5686728fe10"
+},
+"tex/deathIllustrationEaten@2x.ptex": {
+"packed": "b05067fcf1b9fa824be8c4071777f7398f8843822b35fe70e51c3e730de3ac64",
+"raw": "7dd7a81af9f00c70b239d4ecb83db6a2043a98ac83e75549eb803c18478d5736"
+},
+"tex/deathIllustrationEatenB@2x.ptex": {
+"packed": "756875165b6419fe34976c5272906fc9609c56776fdb8453f1932a60599713dd",
+"raw": "b505a8dc71a7f2338e6d88e6ac048a04f3d08b60e94b594dd0442c41ed868be5"
+},
+"tex/deathIllustrationFallA@2x.ptex": {
+"packed": "70466df4a95214744c1df1e6372ec629656a1167483067cbf6341fc8a814380a",
+"raw": "bf5e01587305f02adaf4b3d63398893371508f1fdbfc9c0b6b7b73a81ae58280"
+},
+"tex/deathIllustrationFallB@2x.ptex": {
+"packed": "792f2b2129c8e4c74620975bd06767759993519802d653a8242754af8aa0d6a5",
+"raw": "1ce2a4a0044ad64aef60049072bfe0f2620ea9fa019bed6fc00f6831c49bcf64"
+},
+"tex/deathIllustrationFootballEaten@2x.ptex": {
+"packed": "59095e82f786595763731d1dea573385d8a773cd916bd3d2e0a2ddd52efdfe69",
+"raw": "e9db1f47ea24dff57921f0e51a256ef5f3d06e291422b58e9afae80c6c27ebfe"
+},
+"tex/deathIllustrationFootballFallB@2x.ptex": {
+"packed": "a980c2d7245a2a5d6e11165c8a802b21d4c238d0be32445424f7b7708d511e8f",
+"raw": "8bec331f76a5b0bd9770e57d3bd5468006f7092d99d4d2cf4bdeeb01a293a0d5"
+},
+"tex/deathIllustrationFootballRocks@2x.ptex": {
+"packed": "ae246a38d1995124932b88b3d5572cfe99c6a0ea4b131fb9b21b9493a29a7a5e",
+"raw": "6d2bfb06b35634c02f758615f49bb349f0e717b9d2dfb1ac5a1a041c70598c6e"
+},
+"tex/deathIllustrationFootballTangle@2x.ptex": {
+"packed": "b69abab01642ea137a19ba54a1a7b2e8c6f22dbec93cb67a4bfde1774ba1fda9",
+"raw": "b6b97c8c28a8b7c005f55426a291983073addd007e218d4e20d5b8f782737843"
+},
+"tex/deathIllustrationFootballTree@2x.ptex": {
+"packed": "7ec82d30621f87176dc859304c5eb4259748aeace53ac52942b8a0aa29c26e41",
+"raw": "52c048a153cab4e107967501f035c6497765b1aaeb35aa4692daf7bfaabb9f0e"
+},
+"tex/deathIllustrationFootballWater@2x.ptex": {
+"packed": "571f62839d9709354d3b4066334f3f1a2abbdffc15144a03af967acae4de2940",
+"raw": "dcf060a6c0239e254ea63587d10952b42798c036529918f96735fff416fb93fd"
+},
+"tex/deathIllustrationFossil@2x.ptex": {
+"packed": "88ebf613c45aa7a5d9ca1737e879e84a0c226448898675ea5fccd3c705f9bf94",
+"raw": "1c1ec291dcd8f93fb389dec9fb22f9da3d4b689920a2a43715a953e96b6a4c47"
+},
+"tex/deathIllustrationGirlBurnt@2x.ptex": {
+"packed": "eee983b825048fa125062b154ab3973ae899905a02c3bcd120f2403b7b3cc131",
+"raw": "da4502834eee897cb408912705e6a9b905ca1498ade88f9cf5e4d860c5a6eab4"
+},
+"tex/deathIllustrationGirlFallB@2x.ptex": {
+"packed": "f89128068cd20494a1a9172813105dc54c50e46ad0855d32762f2835e3856348",
+"raw": "f4bf3d165d889e77cd0321f79d36e55a50e6254e04dbecaaaa1e314e9b8369dd"
+},
+"tex/deathIllustrationGirlSlide@2x.ptex": {
+"packed": "ff1c5ef205b1c2d3c81a226943e4e7bb8ba921b95645dc5249ce4c37e5242803",
+"raw": "b8d2f4e39f84b9198ecd63c006c1a575419be926e4ff564b7835108c640b255d"
+},
+"tex/deathIllustrationGirlTangle@2x.ptex": {
+"packed": "68274e4669ce963569b07dd56c6c75f38b332d745600b410d2e8b1064656c49b",
+"raw": "b93071b56e673e49a1ea75e8de1f6c786a3129987464d0993afea9ecf9e21c81"
+},
+"tex/deathIllustrationGirlTree@2x.ptex": {
+"packed": "d853e40a25810776bd10b55f0df12437a330e93c1458a3b48c99cd3fe2061515",
+"raw": "a41ac108a92be2778181573b6129d7e26e01c27551a1d3eec2f7d28666b333da"
+},
+"tex/deathIllustrationGirlTreeB@2x.ptex": {
+"packed": "870f80ffb36e884fcdf21ddc44956a62e3ac1fca111d0ba279fb8bf9fbeab025",
+"raw": "cda0846fda31873bfb703e85876e3decade6f6e3b3bd0635fe17cab2d67af8d9"
+},
+"tex/deathIllustrationGirlWater@2x.ptex": {
+"packed": "0f18c97a9ba2f76a983bcb455276632fa272176050f125a517d0099cfea9897d",
+"raw": "d28c88546b61e9284e294695d780624e9418a924cf08214649313c17db835826"
+},
+"tex/deathIllustrationIndiEaten@2x.ptex": {
+"packed": "19cf18e52f3002c2eebe52d43fd73234c2623f523733a138a8f8d5abd97e8269",
+"raw": "9b09d0de565023beb75335428d5be358b54ea710c3cad2ab9cc0d38634581f28"
+},
+"tex/deathIllustrationIndiFall@2x.ptex": {
+"packed": "e182f1d4df108b41814d951e49b4610beb770db9162612a24d8bf8456fa3777d",
+"raw": "7ccd2edd7947f2dff58300595c6d069f00f3f4f99ecc9ce982024f1885cf401a"
+},
+"tex/deathIllustrationIndiSlide@2x.ptex": {
+"packed": "ee583827172cbdc5b3f0d874342358148ae3a60922dc29dd7b2e86325e3ce356",
+"raw": "7804ee4928b4e93241f3cda0e736448e927235cd4f7f33bc37b16957bf3afc50"
+},
+"tex/deathIllustrationIndiTangle@2x.ptex": {
+"packed": "113c8b2f0bef1a6425ac85dd81d5cb17fe004eb04b64cdc8d08036e0b712456c",
+"raw": "c48196d4156755b044192780d3ae1c9fb7629a0a860e0dd3619e1c49ca6e9e52"
+},
+"tex/deathIllustrationIndiTree@2x.ptex": {
+"packed": "6748b928202e06ef9f0d5a513bb3fde1e563d8d1332b8d01f59a1d7a1c294d3a",
+"raw": "b6631d021b8b7d0149d37cb5e367687775ecad000617810fce2ecbdfa080b47e"
+},
+"tex/deathIllustrationIndiTreeB@2x.ptex": {
+"packed": "e201b2113e1f803709dea35a87e1ae764b05a8ba387e1abf1f5ea25e6c990aee",
+"raw": "87303d121126fa83a362cabd9da005b7e7b85575e3a6a31dde0b847e2619cdd6"
+},
+"tex/deathIllustrationIndiWater@2x.ptex": {
+"packed": "f0f2e9c88985caa9e737f95cc7c5d5679f5200d879e6abf6f27ba5e22d8779c8",
+"raw": "ae3c321027b40589fd7b68a0d5587de8152418d8cef4579d4799536c42377086"
+},
+"tex/deathIllustrationLedge@2x.ptex": {
+"packed": "d114703414775fbb16fb442d51c4b53e015ec2370fd740b118558f70b5f57dcd",
+"raw": "c9580b8039f5f2feaa7298a38757a3cc69e1efd2a7ba32cf5b817d3f3a2aeef3"
+},
+"tex/deathIllustrationRocks@2x.ptex": {
+"packed": "b903b8c922c6ea628a5b32cf51335880cf8bf3380f51fd3362966d56c32b0916",
+"raw": "d5e40e68b860751fdbb9075c9524c07f55b1cf86453198635f4a4adede644745"
+},
+"tex/deathIllustrationSlide@2x.ptex": {
+"packed": "2e2ff5e84e64576f97d0d5b8340b7ab91d2802490b5a001f1a68e35e668d31bf",
+"raw": "1308216c9147d39ed6da9296d9707ebbac2c06ab29fca5f9de73e10f56739374"
+},
+"tex/deathIllustrationTangle@2x.ptex": {
+"packed": "cebb5e2bec22ccf7eb0bcb45c6d44c23ea155e383faec974f4c5a44b73286200",
+"raw": "b6997e1a23aed48387f8e961f27826da3d464ed660fe389c985381c6d90f1304"
+},
+"tex/deathIllustrationTree@2x.ptex": {
+"packed": "a26b3d017c8533c75d1e2d81a466100cd0f8ea33624ddfd73fbcc4c7292281e9",
+"raw": "5f4271ff4f464623d2ea7a8fdab16f0090c2dfbedbd6b6d13c0d33340213ebc0"
+},
+"tex/deathIllustrationWater@2x.ptex": {
+"packed": "50bcac568bb03087a65b9c60cbe97ff5591d8bbf6008a71b12002995a3c1ea89",
+"raw": "e169e6b234789ae7af0f0554761b5b03a32d032c0667a8f0a5c2bcf71bd086b6"
+},
+"tex/deathIllustrationWaterB@2x.ptex": {
+"packed": "dc0f41037e8b2f2b13f0790d50a1afb12d89dfa0057d9c40a1a78122fba731b9",
+"raw": "73c93bf5eb3dfe5b53a2530e74b1e2866927f9bef938455ecb81f71699959d36"
+},
+"tex/lightMapTexture.ptex": {
+"packed": "6de994da856d837eef03fc33e0ed0179476526d3b7a02faaeb4be4c8811b9cda",
+"raw": "ffcff1ffc767a6c47633208b1395659236557d6f1f7710220b00962dfeefac2b"
+},
+"tex/playerGlowTexture.ptex": {
+"packed": "b382877e3c4d66c3a301dac85e2610bf4d18c52c176aebb2df5fc6af56b2aed3",
+"raw": "b382877e3c4d66c3a301dac85e2610bf4d18c52c176aebb2df5fc6af56b2aed3"
+},
+"tex/terrainTexture.ptex": {
+"packed": "84720bd8d45b1e17889e27afcb3c6b2cf933c256e3bde88547ca5a2c6cd8e307",
+"raw": "3c7421dba39765a9fdf77553e3ab164de9e4a2596bb6a68e2e3f5a8765c46f56"
+},
+"title/title.ptex": {
+"packed": "46c44667f3a18d2e36ee37b3db23bf608d059d9ba2e9ded378447f5fe98059c1",
+"raw": "0b5a6d0e089ec46d4135a2ea3f58e87a5d22bfd160bc4046d25ca93cca6113f6"
+},
+"ui/fx.pfx": {
+"packed": "0a3b2e2cce844cb0723393efb96deae34d061052a2eaddee91453503f786883f",
+"raw": "83890b5f5480a7aff7443430ce0b4561a4f5b85c6dfc6cddb0595c66c1f691e5"
+},
+"ui/fx.ptex": {
+"packed": "8eb0a453897da1c2c14ab30c119ccbf4f07e9fedcc27b3e5df98970276f41055",
+"raw": "c425e68adc041ac4361ff4420eaf0fcb1171c25fd346906a6f724bba9becc0a1"
+},
+"ui/hud.ptex": {
+"packed": "3e18336aeb1612ab10355b14ed32b5db524e239ad249469ccb2ad806838da59e",
+"raw": "3b62788671cf6486677e2b46562880aa861b53045d9c1ea3b386be6862c4cc28"
+},
+"ui/hud.tbl": {
+"packed": "3e27ef6a41a8eb55db8bc6098ef14b0e359eb31cb37112618d4aa90702ea665f",
+"raw": "9536423d62934b180ec09bbafc71987fde6452f9cb5641e46f9baef9bf93bac4"
+},
+"ui/pk.pfx": {
+"packed": "73f89178924d0b30f02f078b6db87d83354228e6b6d177b1689368d42f41927d",
+"raw": "9e96028f22e6fa8fafa0a2e322310467d8ae1639c5a13b2dc3629992889dff01"
+},
+"ui/pk.ptex": {
+"packed": "53e6e8ec2410d23f8b7e66318ae118ec0b1ad5346831b18f973ba84285d2474d",
+"raw": "fee00a8607d97e575302ca21702b00e1928844fbc9211a7507bcaf237bc9a54b"
+},
+"ui/store.ptex": {
+"packed": "9b75cfd85b69d1a9577cbc88b26ec49611a0b4906fdab4fe15f16e9e9ccaea63",
+"raw": "952b17be86c32c539be6d6f37bd0e6bf27947027ae696859cfcbed5a668d05bf"
+},
+"ui/ui.ptex": {
+"packed": "6a0eeb64272f58291e47dc3da5b39af4fbd6c480e648c236059603f7d37c67f8",
+"raw": "74c7aba8484b8967f49cb2522df74260e8ac8c0be3fdf17063aa4ab20bf9da0c"
+},
+"ui/ui.tbl": {
+"packed": "760f6a6289e2889ecbf2ebe09e03dda6a69568c76e331f8fd8b8ad9d4d482a87",
+"raw": "b48129d86b2b941285251079f7bb73857b1f46c70cf3cb6a5e35a1f95ef69df2"
+}
+}

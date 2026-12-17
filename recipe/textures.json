@@ -1,0 +1,440 @@
+{
+ "Box01Mat": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": true,
+  "glb": true
+ },
+ "Box06Mat": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": true,
+  "glb": true
+ },
+ "Box07Mat": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": true,
+  "glb": true
+ },
+ "Temple_Run_Material": {
+  "max": 512,
+  "mips": true,
+  "clamp": false,
+  "legacy": false,
+  "glb": true
+ },
+ "Temple_Run_Material_q0": {
+  "split": true,
+  "ok": true
+ },
+ "Temple_Run_Material_q1": {
+  "split": true,
+  "ok": true
+ },
+ "Temple_Run_Material_q2": {
+  "split": true,
+  "ok": true
+ },
+ "Temple_Run_Material_q3": {
+  "split": true,
+  "ok": true
+ },
+ "Temple_Run_Trees_Material": {
+  "max": 512,
+  "mips": true,
+  "clamp": false,
+  "legacy": false,
+  "glb": true
+ },
+ "Temple_Run_Trees_Material_q0": {
+  "split": true,
+  "ok": true
+ },
+ "Temple_Run_Trees_Material_q1": {
+  "split": true,
+  "ok": true
+ },
+ "Temple_Run_Trees_Material_q2": {
+  "split": true,
+  "ok": true
+ },
+ "Temple_Run_Trees_Material_q3": {
+  "split": true,
+  "ok": true
+ },
+ "deathIllustrationBigBFall@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationBigBSlide@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationBigBTangle@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationBigBTreeB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationBigBWater@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationBurnt@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationBurntB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationChinaFall@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationChinaSlide@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationChinaTangle@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationChinaTreeB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationChinaWater@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationConqBurnt@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationConqEaten@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationConqFallB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationConqSlide@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationConqTangle@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationConqTreeB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationEaten@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationEatenB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFallA@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFallB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFootballEaten@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFootballFallB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFootballRocks@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFootballTangle@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFootballTree@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFootballWater@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationFossil@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationGirlBurnt@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationGirlFallB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationGirlSlide@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationGirlTangle@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationGirlTree@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationGirlTreeB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationGirlWater@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationIndiEaten@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationIndiFall@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationIndiSlide@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationIndiTangle@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationIndiTree@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationIndiTreeB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationIndiWater@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationLedge@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationRocks@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationSlide@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationTangle@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationTree@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationWater@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "deathIllustrationWaterB@2x": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "lightMapTexture": {
+  "max": 512,
+  "mips": true,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "playerGlowTexture": {
+  "max": 128,
+  "mips": false,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ },
+ "terrainTexture": {
+  "max": 256,
+  "mips": true,
+  "clamp": false,
+  "legacy": false,
+  "glb": false
+ }
+}

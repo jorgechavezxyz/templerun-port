@@ -1,0 +1,22 @@
+# built and extracted data: never commit (it is the game's content)
+work/
+out/
+kit/settings.json
+__pycache__/
+*.pyc
+*.o
+*.elf
+*.PBP
+*.SFO
+*.apk
+*.xapk
+*.png
+*.PNG
+*.ptex
+*.pmsh
+*.psnd
+*.mp3
+psp/runner/deathdata.c
+psp/runner/objdata.c
+psp/runner/objdata.h
+psp/runner/pathdata.c
