@@ -17,6 +17,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <psputility.h>
 #include <pspdisplay.h>
 #include <zlib.h>
@@ -659,7 +660,7 @@ static float ach_prog[OBJ_COUNT];                             /* objective progr
 static int in_objectives, obj_top, in_stats;                 /* ObjectivesGUI scroll; StatsGUI open */
 static int title_sel = 1;                                    /* title choice: 0 objectives, 1 play, 2 stats, 3 options */
 static int in_options, opt_sel;                              /* OptionsGUI; values are saved (SaveData) */
-static int opt_sfx = 75, opt_music = 50, opt_tutorial = 1;  /* PlayerPrefs defaults: sound 0.75, music 0.5, tutorial On */
+static int opt_sfx = 75, opt_music = 50, opt_tutorial = 1, opt_bar = 1;   /* opt_bar: the controls bar during runs (PSP option) */  /* PlayerPrefs defaults: sound 0.75, music 0.5, tutorial On */
 static int st_best_score, st_best_coins; static float st_best_dist, st_life_dist; static int st_life_coins, st_bank, st_life_games;
 
 #define OBJ_PAGE 6                                            /* rows per page of the objectives list (original-art layout) */
@@ -1085,7 +1086,9 @@ typedef struct {
     int wing_count, score_mult;
     float st_best_dist, st_life_dist;
     float prog[OBJ_COUNT];
+    int opt_bar;                                              /* added after the first release: older saves stop before it */
 } SaveData;
+#define SAVE_V1 ((int)offsetof(SaveData, opt_bar))            /* size of a save written before opt_bar existed */
 /* Save data goes through the PSP's own save utility (sceUtilitySavedata AUTOSAVE / AUTOLOAD), so it is listed in the XMB
  * Saved Data screen with the game icon. Saving runs in the background (save_pump, once per update) so a run never stalls.
  *
@@ -1127,6 +1130,7 @@ static void save_fill(SaveData *d) {
     d->st_best_score = st_best_score; d->st_best_coins = st_best_coins; d->st_life_coins = st_life_coins;
     d->st_bank = st_bank; d->st_life_games = st_life_games; d->st_best_dist = st_best_dist; d->st_life_dist = st_life_dist;
     memcpy(d->prog, ach_prog, sizeof d->prog);
+    d->opt_bar = opt_bar;
 }
 static int save_valid(const SaveData *d) { return d->magic == SAVE_MAGIC && d->nobj == OBJ_COUNT; }
 static int save_apply(const SaveData *d) {
@@ -1137,6 +1141,7 @@ static int save_apply(const SaveData *d) {
     st_best_score = d->st_best_score; st_best_coins = d->st_best_coins; st_life_coins = d->st_life_coins;
     st_bank = d->st_bank; st_life_games = d->st_life_games; st_best_dist = d->st_best_dist; st_life_dist = d->st_life_dist;
     memcpy(ach_prog, d->prog, sizeof ach_prog);
+    opt_bar = d->opt_bar != 0;
     wing_count = d->wing_count; score_mult = d->score_mult > 0 ? d->score_mult : 1;
     for (int i = 0; i < 5; i++) { int mx = i == 4 ? 5 : 7; if (store_lv[i] < 0) store_lv[i] = 0; if (store_lv[i] > mx) store_lv[i] = mx; }   /* a damaged save never indexes past the store tables */
     for (int i = 0; i < 3; i++) if (store_util[i] < 0) store_util[i] = 0;
@@ -1146,7 +1151,7 @@ static int save_apply(const SaveData *d) {
     for (int i = 0; i < OBJ_COUNT; i++) if (!(ach_prog[i] >= 0.0f && ach_prog[i] <= 100.0f)) ach_prog[i] = ach_prog[i] > 100.0f ? 100.0f : 0.0f;   /* NaN too */
     return 1;
 }
-static unsigned int save_crc(const SaveData *d) { return (unsigned int)crc32(0L, (const Bytef *)d, sizeof *d); }
+static unsigned int save_crc(const SaveData *d, unsigned int size) { return (unsigned int)crc32(0L, (const Bytef *)d, size); }
 static void sd_setup(int mode, int slot) {
     memset(&sd_param, 0, sizeof sd_param);
     sd_param.base.size = 1480;                                /* the original (firmware 1.x) request: no encryption key fields, readable everywhere */
@@ -1185,7 +1190,7 @@ static void save_pump(void) {                                 /* drives a backgr
     sd_pending = 0; sd_retry = 0;
     memset(&sd_io, 0, sizeof sd_io);
     save_fill(&sd_io.d);
-    sd_io.magic = SAVEF_MAGIC; sd_io.seq = sd_seq + 1; sd_io.size = sizeof sd_io.d; sd_io.crc = save_crc(&sd_io.d);
+    sd_io.magic = SAVEF_MAGIC; sd_io.seq = sd_seq + 1; sd_io.size = sizeof sd_io.d; sd_io.crc = save_crc(&sd_io.d, sizeof sd_io.d);
     sd_setup(PSP_UTILITY_SAVEDATA_AUTOSAVE, sd_slot);
     if (sceUtilitySavedataInitStart(&sd_param) == 0) sd_busy = 1;
     else { sd_pending = 1; sd_retry = 300; }
@@ -1216,11 +1221,13 @@ static int save_load_slot(int slot, SaveData *out, unsigned int *seq, int *trans
     if (!done) { *transient = 1; return 0; }
     unsigned int r = (unsigned int)sd_param.base.result;
     if (r != 0) { *transient = r == SD_ERR_NO_MS || r == SD_ERR_EJECTED || r == SD_ERR_ACCESS; return 0; }
-    if (sd_io.magic == SAVEF_MAGIC && sd_io.size == sizeof sd_io.d && sd_io.crc == save_crc(&sd_io.d) && save_valid(&sd_io.d)) {
-        *out = sd_io.d; *seq = sd_io.seq; return 1;
+    if (sd_io.magic == SAVEF_MAGIC && (sd_io.size == sizeof sd_io.d || sd_io.size == (unsigned)SAVE_V1)
+        && sd_io.crc == save_crc(&sd_io.d, sd_io.size) && save_valid(&sd_io.d)) {
+        *out = sd_io.d; if (sd_io.size == (unsigned)SAVE_V1) out->opt_bar = 1;   /* saved before the option existed: on */
+        *seq = sd_io.seq; return 1;
     }
-    const SaveData *old = (const SaveData *)&sd_io;           /* 2026-12 builds stored the bare SaveData */
-    if (save_valid(old)) { *out = *old; *seq = 0; return 2; }
+    const SaveData *old = (const SaveData *)&sd_io;           /* 2026-12 builds stored the bare SaveData (SAVE_V1 bytes) */
+    if (save_valid(old)) { memset(out, 0, sizeof *out); memcpy(out, old, SAVE_V1); out->opt_bar = 1; *seq = 0; return 2; }
     return 0;                                                 /* damaged: the other slot (or a fresh start) takes over */
 }
 static void save_read(void) {
@@ -1245,7 +1252,8 @@ static void save_read(void) {
     SaveData old; FILE *f = fopen(SAVE_LEGACY_FILE, "rb");   /* no utility save at all: an older plain save.dat */
     if (!f) f = fopen("save.dat", "rb");
     if (!f) return;
-    int ok = fread(&old, sizeof old, 1, f) == 1;
+    memset(&old, 0, sizeof old); old.opt_bar = 1;
+    int ok = fread(&old, SAVE_V1, 1, f) == 1;
     fclose(f);
     if (ok && save_apply(&old)) { sd_legacy = 1; save_write(); }   /* migrate it; the file goes once the new save is written */
 }
@@ -1367,7 +1375,7 @@ static void init(void) {
     if (!autopilot || view_stats) save_read();
 #if TEST_HOOKS
     { FILE *sf = fopen("saveinfo.txt", "w");                  /* what the save load found (save hardening tests) */
-      if (sf) { fprintf(sf, "seq %u next_slot %d locked %d legacy %d pending %d bank %d games %d best %d\n", sd_seq, sd_slot, save_locked, sd_legacy, sd_pending, st_bank, st_life_games, st_best_score); fclose(sf); } }
+      if (sf) { fprintf(sf, "seq %u next_slot %d locked %d legacy %d pending %d bank %d games %d best %d bar %d tut %d\n", sd_seq, sd_slot, save_locked, sd_legacy, sd_pending, st_bank, st_life_games, st_best_score, opt_bar, opt_tutorial); fclose(sf); } }
 #endif
 #if TEST_HOOKS
     { FILE *tf = fopen("savetest.txt", "r"); if (tf) { fclose(tf); int ap = autopilot; autopilot = 0; st_bank += 111; save_write(); autopilot = ap; } }   /* test hook: write the save at start-up */                /* bot captures start from a fresh record */
@@ -1834,11 +1842,12 @@ static void update(float dt, const Input *in) {
     }
     if (in_options) {                                         /* OptionsGUI: UP/DOWN choose, LEFT/RIGHT change, O back */
         if ((in->pressed & PSP_CTRL_UP) && opt_sel > 0) opt_sel--;
-        if ((in->pressed & PSP_CTRL_DOWN) && opt_sel < 2) opt_sel++;
+        if ((in->pressed & PSP_CTRL_DOWN) && opt_sel < 3) opt_sel++;
         int d = (in->pressed & PSP_CTRL_RIGHT) ? 1 : (in->pressed & PSP_CTRL_LEFT) ? -1 : 0;
         if (d && opt_sel == 0) { opt_sfx += 5 * d; if (opt_sfx < 0) opt_sfx = 0; if (opt_sfx > 100) opt_sfx = 100; }
         if (d && opt_sel == 1) { opt_music += 5 * d; if (opt_music < 0) opt_music = 0; if (opt_music > 100) opt_music = 100; }
         if (d && opt_sel == 2) opt_tutorial = !opt_tutorial;
+        if (d && opt_sel == 3) opt_bar = !opt_bar;
         if (in->pressed & (PSP_CTRL_CIRCLE | PSP_CTRL_START)) { in_options = 0; save_write(); mus_cur = -1; }   /* restart the track at the new volume */
         return;
     }
@@ -2690,13 +2699,13 @@ static void stats_render(void) {
 static void options_render_dbg(void) {
     gfx_begin(0xff000000);
     gfx_text(29, 1, 0xff40ffff, "OPTIONS");
-    static const char *lab[3] = { "SOUND VOLUME", "MUSIC VOLUME", "TUTORIAL" };
-    for (int i = 0; i < 3; i++) {
+    static const char *lab[4] = { "SOUND VOLUME", "MUSIC VOLUME", "TUTORIAL", "CONTROLS BAR" };
+    for (int i = 0; i < 4; i++) {
         int row = 8 + i * 3; unsigned int c = i == opt_sel ? 0xff40ffff : 0xffffffff;
         char v[16];
         if (i == 0) snprintf(v, sizeof v, "< %3d >", opt_sfx);
         else if (i == 1) snprintf(v, sizeof v, "< %3d >", opt_music);
-        else snprintf(v, sizeof v, "< %s >", opt_tutorial ? "ON" : "OFF");
+        else snprintf(v, sizeof v, "< %s >", (i == 2 ? opt_tutorial : opt_bar) ? "ON" : "OFF");
         gfx_text(4, row, c, "%s%s", i == opt_sel ? "> " : "  ", lab[i]);
         gfx_text(40, row, c, "%s", v);
     }
@@ -2709,9 +2718,9 @@ static void options_render(void) {
     if (!ui_ready()) { options_render_dbg(); return; }
     gfx_begin(BG_SCREEN);
     ui_sprite_c(U_OPT_H, 240, 2, COL_W);
-    static const char *lab[3] = { "Sound", "Music", "Tutorial" };
-    for (int i = 0; i < 3; i++) {
-        int y = 70 + i * 54; int sel = i == opt_sel; unsigned c = sel ? COL_W : 0xffb0b0b0;
+    static const char *lab[4] = { "Sound", "Music", "Tutorial", "Controls Bar" };
+    for (int i = 0; i < 4; i++) {
+        int y = 62 + i * 44; int sel = i == opt_sel; unsigned c = sel ? COL_W : 0xffb0b0b0;
         if (sel) ui_text_ex(F_ARTY, 0, 20, y, 0.9f, COL_W, ">");
         ui_text_ex(F_ARTY, 0, 48, y, 0.8f, c, "%s", lab[i]);
         if (i < 2) {
@@ -2720,7 +2729,8 @@ static void options_render(void) {
             gfx_rect(240, y + 10, 160 * v / 100, 10, sel ? 0xff40c0ff : 0xff3080b0);
             ui_text_ex(F_WHITE, 2, 456, y + 6, 0.5f, COL_CREAM, "%d", v);
         } else {
-            ui_text_ex(F_ARTY, 0, 240, y, 0.8f, opt_tutorial ? COL_GOLD : COL_DIM, opt_tutorial ? "On" : "Off");
+            int on = i == 2 ? opt_tutorial : opt_bar;
+            ui_text_ex(F_ARTY, 0, 300, y, 0.8f, on ? COL_GOLD : COL_DIM, on ? "On" : "Off");
         }
     }
     ui_hint("{UD} Choose    {LR} Change    {O} Back");
@@ -3041,7 +3051,7 @@ static void render_(float alpha) {
             if (!P.dead) {                                                                /* "Lower Right": Idol Sprite 116x190 and Pause Sprite 38x42 at (-31.5,-2), both pivot bottom-right */
                 int iw = 0, ih = 0; ui_frame_size(H_IDOLH, &iw, &ih);
                 if (iw > 0) ui_sprite(H_IDOLH, 480 - iw, 272 - ih, COL_W);              /* the idol on its pedestal, bottom-right corner */
-                if (!(autopilot || game_time < 4.0f)) {                               /* (while the controls bar is up it shows "START Pause" itself) */
+                if (!(opt_bar || autopilot)) {                                        /* (while the controls bar is up it shows "START Pause" itself) */
                     int g = glyph_id("START", 5);                                       /* PSP: the touch pause button becomes a START prompt, set into the */
                     if (g >= 0 && iw > 0) {                                             /* pedestal's stone plaque (47% across, 84% down the idol picture) */
                         int gx = 480 - iw + (int)(iw * 0.47f), gy = 272 - ih + (int)(ih * 0.84f);
@@ -3215,7 +3225,7 @@ static void render_(float alpha) {
             ui_prompt(1, 240, 105, 0.55f, COL_GOLD, tt);
         } else gfx_text(3, 10, 0xff40ffff, "%s", tut_text(tut_id));
     }
-    if (!P.dead && (autopilot || game_time < 4.0f)) {             /* the controls bar: the first 4 s of every run (not only with the tutorial on) */
+    if (!P.dead && (opt_bar || autopilot)) {                      /* the controls bar during runs (Options > Controls Bar turns it off) */
         if (ui_ready()) ui_hint("{LR}{L}{R} Turn   {X} Jump   {S} Slide   {NUB} Lean   {START} Pause");
         else gfx_text(1, 32, 0xffc0c0c0, "nub lean  L/R turn  X jump  [] slide  START pause");
     }
