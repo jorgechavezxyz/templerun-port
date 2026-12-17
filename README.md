@@ -35,23 +35,26 @@ To check a file: `certutil -hashfile <file.apk> SHA256` (Windows) or `shasum -a 
 
 ## Directions
 
-1. Get the APK files above and put them in one folder.
-2. Download the app for your computer from this repo's **Releases**: `TempleRunPort-windows.zip`,
+You need the two APK files above, about 1.2 GB of free disk space, and a PSP with custom firmware (or PPSSPP).
+
+1. Download the app for your computer from this repo's **Releases**: `TempleRunPort-windows.zip`,
    `TempleRunPort-macos-arm64.zip` (Apple Silicon) or `TempleRunPort-macos-x64.zip` (Intel Mac), and unzip it.
-3. Start it:
+2. Start it:
    - Windows: open the `Temple Run Port` folder and run `Temple Run Port.exe`.
    - macOS: right-click `Temple Run Port.app` and choose **Open** (needed the first time: the app is unsigned).
-4. Fill in the window:
-   - **Base APK (1.0.8)**: the 1.0.8 file.
-   - **Characters APK (1.6.x)**: the 1.6.2 file.
-   - **XMB background**: optional, any screenshot (it is scaled and cropped to 480x272); otherwise a plain logo card.
-   - **Output folder**: where the game folder is written (default `TempleRunPort/out` in your home folder).
-5. Press **Build**. Each step turns green as it finishes; the first build takes several minutes (the Unity extraction is
-   the slow part; later builds reuse it unless **Clean build** is ticked). The log should end with
-   `282/282 files byte-identical to the recorded build`; fewer means one of the APKs is a different file.
-6. Put it on the PSP: **Copy to Memory Stick...** and pick the card's root (e.g. `G:\`); it copies to
-   `PSP/GAME/TEMPLERUN` and keeps an existing save. Or copy `<output>/PSP/GAME/TEMPLERUN` there yourself. Run it from the
-   XMB under Game > Memory Stick (custom firmware needed for homebrew), or in PPSSPP.
+3. **Step 1, the APKs.** On first start the app looks for them in Downloads, Desktop, Documents and your home folder
+   (**Find them for me** searches again); otherwise use **Browse...**. Each file is checked as soon as it is picked: a
+   green tick means it is the exact tested file. A file in the wrong box, a `.xapk` bundle, a damaged download or another
+   version is named under the box. Untested files can still be built after a warning.
+4. **Step 2, the output folder**: where the game is written (default `TempleRunPort/out` in your home folder). Optional:
+   an **XMB picture** (any screenshot; scaled and cropped to 480x272), otherwise a dark card with the logo.
+5. **Step 3, Build.** About a minute the first time and 15 seconds after that (the extracted APKs are reused; tick
+   **Start fresh** only if a build went wrong). Independent steps run side by side. The build ends by checking every
+   file against the verified build: `282/282` means it is exactly right.
+6. **Step 4, Copy to Memory Stick.** Connect the PSP in USB mode or put the card in a reader and press the button: the
+   app finds the card itself (any drive with a PSP folder) and copies to `PSP/GAME/TEMPLERUN`, game data first and the
+   EBOOT last. Old files from an earlier build are removed; saves and a paused run are kept. Or copy
+   `<output>/PSP/GAME/TEMPLERUN` there yourself. Then on the PSP: Game > Memory Stick > Temple Run.
 
 **Saves.** Progress is kept by the PSP's save utility in two copies, `PSP/SAVEDATA/TEMPLERUNSAVE` and `TEMPLERUNSAVEB`
 (both show under Saved Data). They are written in turn and each carries a checksum, so a power cut or a pulled card
@@ -60,7 +63,7 @@ error), the game won't write over it that session. Saves from earlier builds are
 with HOME > Quit is kept in `PSP/GAME/TEMPLERUN/run.sav`. Rebuilding or copying never deletes either, and
 **Copy to Memory Stick** first backs the save folders up to `TempleRunPort/save-backups`.
 
-The work folder (`TempleRunPort/work`) holds the extracted APKs between builds; delete it to free space.
+The work folder (`TempleRunPort/work`) holds the extracted APKs between builds (about 700 MB); delete it to free space.
 
 ### From source
 

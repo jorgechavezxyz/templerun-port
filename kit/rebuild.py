@@ -9,7 +9,7 @@ CLI:  python kit/rebuild.py --apk108 <1.0.8 apk> --apk16 <1.6.x apk>
                             [--out <dir>] [--work <dir>] [--pic1 <png>] [--clean]
 The UI (kit/rebuild_gui.pyw) drives the same Builder.
 """
-import argparse, glob, hashlib, io, json, os, shutil, socket, subprocess, sys, threading, time, urllib.parse, urllib.request, zipfile
+import argparse, concurrent.futures, glob, hashlib, io, json, os, shutil, socket, subprocess, sys, threading, time, urllib.parse, urllib.request, zipfile
 
 FROZEN = getattr(sys, "frozen", False)                       # packaged app (PyInstaller): files are in sys._MEIPASS
 KIT = os.path.join(sys._MEIPASS, "kit") if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -32,6 +32,85 @@ class BuildError(Exception):
     pass
 
 
+# ---------------------------------------------------------------------- APK identification (used by the build and the UI)
+KNOWN_APKS = {"299edd4764c38bfc1fbe790fa0aedbb655ef8929d82706a245be88be634aca19": "apk108",
+              "d49654b957e6c559a6f6996a528b50628b1013bb42dbb513b4956ecbe595a9ec": "apk16"}
+APK_NAMES = {"apk108": "Temple Run 1.0.8", "apk16": "Temple Run 1.6.2"}
+_hash_cache = {}
+
+def apk_hash(path):
+    st = os.stat(path); key = (os.path.abspath(path), st.st_size, st.st_mtime)
+    if key not in _hash_cache:
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for blk in iter(lambda: fh.read(1 << 20), b""): h.update(blk)
+        _hash_cache[key] = h.hexdigest()
+    return _hash_cache[key]
+
+def identify_apk(path, want):
+    """-> (level, message) for the file picked for slot want ("apk108" / "apk16"). level: ok, warn, bad."""
+    if not path: return "bad", "No file chosen yet."
+    if not os.path.isfile(path): return "bad", "File not found." if not os.path.isdir(path) else "That is a folder; pick the .apk file."
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xapk", ".apkm", ".apks", ".zip"):
+        return "bad", f"This is a {ext} bundle. You need the single .apk file of that version."
+    try: kind = KNOWN_APKS.get(apk_hash(path))
+    except OSError as e: return "bad", f"Can't read the file: {e.strerror or e}"
+    if kind == want: return "ok", f"{APK_NAMES[want]}: the exact file this build was verified with."
+    if kind: return "bad", f"This is the {APK_NAMES[kind]} APK; it goes in the other box."
+    try:
+        with zipfile.ZipFile(path) as z: unity = any(n.startswith("assets/bin/Data/") for n in z.namelist())
+    except (zipfile.BadZipFile, OSError):
+        return "bad", "Not an APK file (or it is damaged / incomplete). Download it again."
+    if not unity: return "bad", "This APK has no Unity game data: it is not Temple Run (or it is a split/installer APK)."
+    return "warn", (f"Not the tested {APK_NAMES[want]} file (different SHA-256). It may still work, but the build can fail "
+                    "or differ. Use the exact version listed above if you can.")
+
+def find_apks(dirs=None, limit_mb=(15, 60)):
+    """Look for the two APKs in the usual places. -> {"apk108": path, "apk16": path} for the ones found."""
+    home = os.path.expanduser("~")
+    dirs = dirs or [os.path.join(home, d) for d in ("Downloads", "Desktop", "Documents")] + [home]
+    found, seen = {}, set()
+    for d in dirs:
+        for pat in ("*.apk", os.path.join("*", "*.apk"), os.path.join("*", "*", "*.apk")):
+            for f in glob.glob(os.path.join(d, pat)):
+                try: size = os.path.getsize(f)
+                except OSError: continue
+                if f in seen or not limit_mb[0] << 20 <= size <= limit_mb[1] << 20: continue
+                seen.add(f)
+                try: kind = KNOWN_APKS.get(apk_hash(f))
+                except OSError: continue
+                if kind and kind not in found: found[kind] = f
+            if len(found) == 2: return found
+    return found
+
+
+def sync_folder(src, dst, log=lambda t: None, stop=lambda: False):
+    """Copy a built game folder to dst (the output folder or the Memory Stick). Never wipes dst: it may hold run.sav (a
+    paused run) or other files of the player's. Files a previous kit copy wrote (its manifest) and this build no longer
+    has are removed. EBOOT.PBP goes last, so an interrupted copy never leaves a new EBOOT with old data. -> file count"""
+    man = os.path.join(dst, ".kit_manifest.txt")
+    new = sorted(os.path.relpath(os.path.join(d, f), src).replace("\\", "/") for d, _, fs in os.walk(src) for f in fs
+                 if f != ".kit_manifest.txt")
+    old = open(man, encoding="utf-8").read().splitlines() if os.path.exists(man) else []
+    for rel in old:
+        if rel and rel not in new and os.path.isfile(os.path.join(dst, rel)): os.remove(os.path.join(dst, rel))
+    need = sum(os.path.getsize(os.path.join(src, r)) for r in new)
+    os.makedirs(dst, exist_ok=True)
+    have = sum(os.path.getsize(os.path.join(dst, r)) for r in new if os.path.isfile(os.path.join(dst, r)))
+    free = shutil.disk_usage(dst).free
+    if free + have < need: raise BuildError(f"not enough space in {dst}: needs {need / 2**20:.0f} MB, {free / 2**20:.0f} MB free")
+    for rel in sorted(new, key=lambda r: r == "EBOOT.PBP"):
+        if stop(): raise BuildError("stopped")
+        a, b = os.path.join(src, rel), os.path.join(dst, rel)
+        os.makedirs(os.path.dirname(b), exist_ok=True)
+        shutil.copy2(a, b)
+        if os.path.getsize(a) != os.path.getsize(b): raise BuildError(f"{b} was not written completely (card full or removed?)")
+    with open(man, "w", encoding="utf-8") as mf:
+        for rel in new: print(rel, file=mf)
+    return len(new)
+
+
 class Builder:
     """Each step is a method; run() calls them in order. log(text) and step(index, state) are UI callbacks."""
 
@@ -39,7 +118,8 @@ class Builder:
         cfg = dict(cfg)
         if not cfg.get("assetripper"):                           # the bundled copy (tools/AssetRipper, see kit/fetch_tools.py)
             import fetch_tools; cfg["assetripper"] = fetch_tools.find(os.path.join(ROOT, "tools", "AssetRipper"))
-        self.c = cfg; self.log = log; self.on_step = step; self.stop = stop; self.proc = None
+        self.c = cfg; self._log = log; self.on_step = step; self.user_stop = stop
+        self.procs = set(); self.lock = threading.Lock(); self.abort = False
         self.work = os.path.abspath(cfg["work"]); self.out = os.path.abspath(cfg["out"])
         self.stage = os.path.join(self.work, "stage")                # becomes PSP/GAME/<folder>
         self.steps = [
@@ -58,16 +138,27 @@ class Builder:
             ("EBOOT", self.s_eboot),
             ("Assemble output", self.s_output),
         ]
-        self.verify_note = ""
+        self.verify_note = ""; self.untested = []
+        self.parallel = (3, 9)                                   # steps 3..8 are independent: they run at the same time
+
+    def log(self, t):
+        with self.lock: self._log(t)
+
+    def stop(self): return self.abort or self.user_stop()
 
     # ------------------------------------------------------------------ helpers
     def p(self, *a): return os.path.join(self.work, *a)
 
-    def cancel(self):                                            # window closed: end the running tool too
-        pr = self.proc
-        if pr and pr.poll() is None:
-            try: pr.kill()
-            except OSError: pass
+    def cancel(self):                                            # stop / window closed / a parallel step failed
+        self.abort = True
+        with self.lock: procs = list(self.procs)
+        for pr in procs:
+            if pr.poll() is None:
+                try: pr.kill()
+                except OSError: pass
+
+    def _track(self, pr, on):
+        with self.lock: (self.procs.add if on else self.procs.discard)(pr)
 
     @staticmethod
     def _finished(d):                                            # an unpack / export counts only once its marker is written
@@ -80,68 +171,95 @@ class Builder:
         e = dict(os.environ); e.update(env or {}); e["PYTHONIOENCODING"] = "utf-8"
         pr = subprocess.Popen(cmd, cwd=PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=e, text=True,
                               encoding="utf-8", errors="replace", creationflags=NOWIN)
-        self.proc = pr; tail = []
-        for line in pr.stdout:
-            line = line.rstrip(); tail = (tail + [line])[-30:]
-            if line: self.log("    " + line[:200])
-            if self.stop(): pr.kill(); raise BuildError("stopped")
-        if pr.wait() != 0:
-            raise BuildError(f"{script} failed:\n" + "\n".join(tail[-8:]))
+        self._track(pr, True); tail = []
+        try:
+            for line in pr.stdout:
+                line = line.rstrip(); tail = (tail + [line])[-30:]
+                if line: self.log("    " + line[:200])
+                if self.stop(): pr.kill(); raise BuildError("stopped")
+            if pr.wait() != 0:
+                if self.stop(): raise BuildError("stopped")
+                raise BuildError(f"{script} failed:\n" + "\n".join(tail[-8:]))
+        finally:
+            self._track(pr, False)
 
     def find_one(self, root, pattern):
         hits = glob.glob(os.path.join(root, "**", pattern), recursive=True)
         if not hits: raise BuildError(f"{pattern} not found under {root}")
         return hits[0]
 
+    def _one(self, i):
+        name, fn = self.steps[i]
+        if self.stop(): raise BuildError("stopped")
+        self.on_step(i, "run"); self.log(f"\n== {name}"); t = time.time()
+        try:
+            note = fn() or ""
+        except BuildError:
+            self.on_step(i, "stop" if self.stop() else "fail"); raise
+        except Exception as e:
+            self.on_step(i, "stop" if self.stop() else "fail")
+            if self.stop(): raise BuildError("stopped")
+            raise BuildError(f"{name}: {type(e).__name__}: {e}")
+        self.on_step(i, "done", note or f"{time.time() - t:.0f}s")
+
     def run(self):
         os.makedirs(self.work, exist_ok=True)
-        for i, (name, fn) in enumerate(self.steps):
-            if self.stop(): raise BuildError("stopped")
-            self.on_step(i, "run"); self.log(f"\n== {name}"); t = time.time()
-            try:
-                note = fn() or ""
-            except BuildError:
-                self.on_step(i, "fail"); raise
-            except Exception as e:
-                self.on_step(i, "fail"); raise BuildError(f"{name}: {type(e).__name__}: {e}")
-            self.on_step(i, "skip" if note == "skipped" else "done", note or f"{time.time() - t:.0f}s")
+        a, b = self.parallel
+        try:
+            for i in range(a): self._one(i)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=b - a) as ex:   # mostly separate processes: real parallelism
+                futs = [ex.submit(self._one, i) for i in range(a, b)]
+                err = None
+                for f in concurrent.futures.as_completed(futs):
+                    if f.exception() and err is None:
+                        err = f.exception(); self.cancel()      # one failed: end the others now
+                if err: raise err if isinstance(err, BuildError) else BuildError(str(err))
+            for i in range(b, len(self.steps)): self._one(i)
+        except BuildError as e:
+            if self.user_stop(): raise BuildError("stopped") from e
+            if self.untested and str(e) != "stopped":           # the usual cause: a different APK than the tested one
+                raise BuildError(f"{e}\n\nLikely cause: the {' and '.join(self.untested)} APK is not the tested file. "
+                                 "Use the exact version listed in the app.") from e
+            raise
         return self.verify_note
 
     # ------------------------------------------------------------------ steps
     def s_check(self):
-        for k, what in (("apk108", "1.0.8 APK"), ("apk16", "1.6.x APK")):
-            if not self.c.get(k) or not os.path.isfile(self.c[k]): raise BuildError(f"{what} not set or missing: {self.c.get(k)}")
-        known = {"299edd4764c38bfc1fbe790fa0aedbb655ef8929d82706a245be88be634aca19": "1.0.8 (11)",
-                 "d49654b957e6c559a6f6996a528b50628b1013bb42dbb513b4956ecbe595a9ec": "1.6.2 (13)"}
-        for k, want in (("apk108", "1.0.8 (11)"), ("apk16", "1.6.2 (13)")):
-            h = hashlib.sha256()
-            with open(self.c[k], "rb") as fh:
-                for blk in iter(lambda: fh.read(1 << 20), b""): h.update(blk)
-            got = known.get(h.hexdigest())
-            if got == want: self.log(f"    {os.path.basename(self.c[k])}: the tested {want} file")
-            elif got: raise BuildError(f"{os.path.basename(self.c[k])} is the {got} APK; this field needs {want}")
-            else: self.log(f"    WARNING: {os.path.basename(self.c[k])} is not the tested {want} file (SHA-256 differs); "
-                           "the build may fail or not match the reference")
+        for k in ("apk108", "apk16"):
+            level, msg = identify_apk(self.c.get(k), k)
+            what = f"{APK_NAMES[k]} APK ({os.path.basename(self.c.get(k) or '') or 'not set'})"
+            if level == "bad": raise BuildError(f"{what}: {msg}")
+            if level == "warn": self.untested.append(APK_NAMES[k])
+            self.log(f"    {os.path.basename(self.c[k])}: " + ("WARNING: " if level == "warn" else "") + msg)
         if not self.c.get("assetripper") or not os.path.isfile(self.c["assetripper"]):
             raise BuildError("AssetRipper is missing from tools/AssetRipper (run: python kit/fetch_tools.py)")
         if sys.platform == "darwin":                              # unsigned download inside the app: clear quarantine, keep it executable
             d = os.path.dirname(self.c["assetripper"])
             subprocess.run(["xattr", "-dr", "com.apple.quarantine", d], capture_output=True)
-            os.chmod(self.c["assetripper"], 0o755)
+            try: os.chmod(self.c["assetripper"], 0o755)
+            except OSError: pass                                  # read-only bundle: the copy below gets the mode
+        ar_dir = os.path.dirname(self.c["assetripper"])
+        try:                                                      # AssetRipper makes a temp/ folder next to itself
+            probe = os.path.join(ar_dir, ".write_test"); open(probe, "w").close(); os.remove(probe)
+        except OSError:                                           # read-only app folder: run a copy from the home folder
+            copy = os.path.join(HOME, "tools", "AssetRipper")
+            exe = os.path.join(copy, os.path.basename(self.c["assetripper"]))
+            if not os.path.isfile(exe) or os.path.getsize(exe) != os.path.getsize(self.c["assetripper"]):
+                self.log("    the app folder is read-only: copying AssetRipper to " + copy)
+                shutil.rmtree(copy, ignore_errors=True); shutil.copytree(ar_dir, copy)
+            if not IS_WIN: os.chmod(exe, 0o755)
+            self.c["assetripper"] = exe
         missing = []
         for mod in ("UnityPy", "numpy", "PIL", "pygltflib"):
             try: __import__(mod)
             except ImportError: missing.append(mod)
         if missing: raise BuildError("missing Python packages: " + ", ".join(missing) + "  (pip install UnityPy numpy pillow pygltflib)")
-        for k in ("apk108", "apk16"):
-            with zipfile.ZipFile(self.c[k]) as z:
-                if not any(n.startswith("assets/bin/Data/") for n in z.namelist()): raise BuildError(f"{self.c[k]} has no Unity data")
         for f in ("DATA.PSP", "PARAM.SFO"):
             if not os.path.isfile(os.path.join(ROOT, "prebuilt", f)): raise BuildError(f"prebuilt/{f} missing (the app ships it)")
         os.makedirs(self.work, exist_ok=True)
-        need = 1.0 if self._finished(self.p("ar16")) and not self.c.get("clean") else 4.0   # GB: a first build extracts ~3 GB
+        need = 0.3 if self._finished(self.p("ar16")) and not self.c.get("clean") else 1.2   # GB: a first build uses ~0.7
         free = shutil.disk_usage(self.work).free / 2**30
-        if free < need: raise BuildError(f"only {free:.1f} GB free on the drive of {self.work}; the build needs about {need:.0f} GB")
+        if free < need: raise BuildError(f"only {free:.1f} GB free on the drive of {self.work}; the build needs about {need:.1f} GB")
         self.log("    inputs OK")
 
     def s_unpack(self):
@@ -157,10 +275,14 @@ class Builder:
     def _ripper(self, apk, exports):
         with socket.socket() as sk:                                # a free port: never talk to some other program on a fixed one
             sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
-        pr = subprocess.Popen([self.c["assetripper"], "--headless", "--port", str(port)], stdout=subprocess.DEVNULL,
-                              stderr=subprocess.DEVNULL, cwd=os.path.dirname(self.c["assetripper"]),
-                              creationflags=NOWIN)
-        self.proc = pr
+        # Each copy gets its own folder in work/ for its temp files and log: two started in the same second would otherwise
+        # share one log name (the second dies), and the app's own folder may be read-only (Program Files, a macOS bundle).
+        run_dir = self.p("assetripper", os.path.splitext(os.path.basename(exports[0][1]))[0])
+        shutil.rmtree(run_dir, ignore_errors=True); os.makedirs(run_dir, exist_ok=True)
+        pr = subprocess.Popen([self.c["assetripper"], "--headless", "--port", str(port),
+                               "--log-path", os.path.join(run_dir, "AssetRipper.log")], stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, cwd=run_dir, creationflags=NOWIN)
+        self._track(pr, True)
         try:
             for _ in range(120):
                 if pr.poll() is not None: raise BuildError("AssetRipper exited at start-up")
@@ -185,16 +307,21 @@ class Builder:
                 self.log(f"    exporting {kind}"); shutil.rmtree(out, ignore_errors=True); os.makedirs(out, exist_ok=True); post("Export/" + kind, out)
                 open(os.path.join(out, DONE), "w").close()
         finally:
-            pr.kill(); self.proc = None
+            pr.kill(); self._track(pr, False)
 
     def s_assetripper(self):
         jobs = [(self.c["apk108"], [("UnityProject", self.p("ar108")), ("PrimaryContent", self.p("ar108p"))],
                  self.p("ar108", "ExportedProject", "Assets", "Resources", "ImageData.txt")),
                 (self.c["apk16"], [("UnityProject", self.p("ar16"))], None)]
+        todo = []
         for apk, exports, probe in jobs:
             done = all(self._finished(o) for _, o in exports) and (probe is None or os.path.exists(probe))
             if done and not self.c.get("clean"): self.log("    " + os.path.basename(apk) + ": already extracted"); continue
-            self._ripper(apk, exports)
+            todo.append((apk, exports))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:    # one AssetRipper per APK, side by side
+            futs = [ex.submit(self._ripper, apk, exports) for apk, exports in todo]
+            for f in concurrent.futures.as_completed(futs):
+                if f.exception(): self.cancel(); raise f.exception()
         self.find_one(self.p("ar16"), "RecordManager.cs")
 
     def s_world(self):
@@ -334,18 +461,7 @@ class Builder:
 
     def s_output(self):
         dst = os.path.join(self.out, "PSP", "GAME", self.c.get("folder", "TEMPLERUN"))
-        # Never wipe the folder: it may be on the Memory Stick, holding run.sav (a paused run) or other files of the player's.
-        # Files are copied over; only files a previous kit build wrote (its manifest) and this build no longer has are removed.
-        man = os.path.join(dst, ".kit_manifest.txt")
-        new = sorted(os.path.relpath(os.path.join(d, f), self.stage).replace("\\", "/") for d, _, fs in os.walk(self.stage) for f in fs)
-        old = open(man, encoding="utf-8").read().splitlines() if os.path.exists(man) else []
-        for rel in old:
-            if rel and rel not in new and os.path.isfile(os.path.join(dst, rel)): os.remove(os.path.join(dst, rel))
-        for rel in new:
-            os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
-            shutil.copy2(os.path.join(self.stage, rel), os.path.join(dst, rel))
-        with open(man, "w", encoding="utf-8") as mf:
-            for rel in new: print(rel, file=mf)
+        sync_folder(self.stage, dst, self.log, self.stop)
         n = sum(len(fs) for _, _, fs in os.walk(dst)); size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(dst) for f in fs)
         self.output_dir = dst
         self.log(f"    {dst}\n    {n} files, {size / 1048576:.1f} MB" + ("" if os.path.exists(os.path.join(dst, "EBOOT.PBP")) else "  (no EBOOT: add one)"))

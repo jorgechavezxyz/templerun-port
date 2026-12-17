@@ -59,8 +59,11 @@ def main():
     for n, im in items:
         x, y = pos[n]; atlas.paste(im, (x, y))
         tbl += n.encode()[:27].ljust(28, b"\0") + struct.pack("<HHHH", x, y, im.width, im.height)
-    png = os.path.join(tempfile.gettempdir(), "hud_atlas.png"); atlas.save(png)   # preview only: not shipped with the game
-    print("ptex", tex2psp.convert(png, os.path.join(out, "hud.ptex"), 512, "8"), "rows used", used, "preview", png)
+    fd, png = tempfile.mkstemp(suffix="_hud_atlas.png"); os.close(fd)   # own temp file: builds can run side by side
+    try:
+        atlas.save(png); print("ptex", tex2psp.convert(png, os.path.join(out, "hud.ptex"), 512, "8"), "rows used", used)
+    finally:
+        os.remove(png)
     open(os.path.join(out, "hud.tbl"), "wb").write(b"PUIT" + struct.pack("<HHHH", len(items), 0, W, H) + bytes(tbl))
     for n, im in items: print(n, im.size)
 
