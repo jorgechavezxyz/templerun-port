@@ -1,48 +1,73 @@
 # PSP Port Rebuild Kit
 
 Builds the PSP homebrew port of Temple Run from the original Android APKs: a desktop app (Windows and macOS) that
-extracts the Unity assets, converts them to PSP formats, compiles the EBOOT and writes a ready-to-copy
-`PSP/GAME/TEMPLERUN` folder. The kit contains code and conversion recipes only; all game content comes from the APKs you
-supply.
+extracts the Unity assets, converts them to PSP formats, packs the EBOOT and writes a ready-to-copy `PSP/GAME/TEMPLERUN`
+folder. Nothing else needs installing. The kit contains code and conversion recipes only; all game content comes from
+the APKs you supply.
 
-## APKs needed
+## APK files needed
 
-| APK | Required | Used for |
-| --- | --- | --- |
-| **1.0.8** (`com.imangi.templerun` 1.0.8, build 11) | yes | world, menus, HUD, effects, sounds, music, death screens, objectives, path layout, monster |
-| **1.6.x** (tested with 1.6.2, build 13) | yes | the playable characters and one objective missing from 1.0.8 |
-| **1.9.6** | no | a sharper launcher icon for the XMB (falls back to the 1.0.8 icon) |
+Two APKs are required, one is optional. They must be single `.apk` files (not `.xapk` / `.apkm` split bundles). The
+build is verified against these exact files; the SHA-256 lets you check yours is the same.
 
-Other versions use a different Unity build and asset layout and are not supported.
+| | Version (code) | File it was tested with | Size | SHA-256 |
+| --- | --- | --- | --- | --- |
+| **Required** | 1.0.8 (11), armeabi-v7a | `com.imangi.templerun_1.0.8-11_minAPI7(armeabi-v7a)(nodpi)_apkmirror.com.apk` | 24,449,845 | `299edd4764c38bfc1fbe790fa0aedbb655ef8929d82706a245be88be634aca19` |
+| **Required** | 1.6.2 (13), armeabi-v7a + x86 | `com.imangi.templerun_1.6.2-13_minAPI9(armeabi-v7a,x86)(nodpi)_apkmirror.com.apk` | 34,968,777 | `d49654b957e6c559a6f6996a528b50628b1013bb42dbb513b4956ecbe595a9ec` |
+| Optional | 1.9.6 (25), armeabi-v7a + x86 | `com.imangi.templerun_1.9.6-25_minAPI14(armeabi-v7a,x86)(nodpi)_apkmirror.com.apk` | 44,696,680 | `74133def99f304f58f584e417d9ccdfd6fbebf1e07e0e4089bd532c9d056c1d3` |
 
-## Requirements
+What each one supplies:
+- **1.0.8**: the world (meshes, textures, lightmaps, water), menus, HUD, effects, title screen, sounds, music, death
+  screens, objectives, path layout, the Conquistador rig and the monster.
+- **1.6.2**: the seven playable characters and the Glitch objective (not registered in 1.0.8).
+- **1.9.6** (optional): a sharper launcher idol for the XMB icon; without it the 1.0.8 icon is used.
 
-None beyond the two APKs: the desktop apps include everything else.
-- **AssetRipper 2.0.0** (GPL-3.0, [AssetRipper/AssetRipper](https://github.com/AssetRipper/AssetRipper)) is bundled and run
-  in the background for the Unity extraction; its license ships next to it (`tools/AssetRipper`).
-- **The PSP program** is precompiled (`prebuilt/`): the APK-derived tables live in `data/tables.bin` instead of the
-  EBOOT, so one build of the code serves everyone, and the kit packs `EBOOT.PBP` itself. No PSP toolchain, no WSL.
-- Running from source instead: Python 3.12 with `pip install UnityPy numpy pillow pygltflib`, then
-  `python kit/fetch_tools.py` once to download AssetRipper.
+Why two: later versions re-encode the world textures and change the mesh data, so a build from 1.6.x alone would look
+slightly different (tested: only 1 of 110 world meshes and 24 of 66 world textures came out identical). 1.0.8 keeps the
+original world; 1.6.2 is the earliest version with all the characters. Other versions are not supported (1.6.1 is
+untested; 1.19 and later ship as split bundles built with a newer Unity).
 
-## Usage
+To check a file: `certutil -hashfile <file.apk> SHA256` (Windows) or `shasum -a 256 <file.apk>` (macOS).
 
-1. Download the app for your system from Releases (Windows, macOS Apple Silicon, macOS Intel) and unzip it.
-   On macOS, right-click the app and choose **Open** the first time (it is unsigned).
-2. Pick the 1.0.8 and 1.6.x APKs and an output folder. Optionally add the 1.9.6 APK and a 480x272 screenshot for the
-   XMB background.
-3. Press **Build**. Progress is shown per step; the first build takes several minutes (AssetRipper is the slow part,
-   later builds reuse its export unless **Clean build** is ticked).
-4. **Copy to Memory Stick...** copies the result to `PSP/GAME/TEMPLERUN` on a card (an existing save is kept), or copy
-   the output folder yourself.
+## Directions
 
-From source:
+1. Get the APK files above and put them in one folder.
+2. Download the app for your computer from this repo's **Releases**: `PSPPortRebuildKit-windows.zip`,
+   `PSPPortRebuildKit-macos-arm64.zip` (Apple Silicon) or `PSPPortRebuildKit-macos-x64.zip` (Intel Mac), and unzip it.
+3. Start it:
+   - Windows: open the `PSP Port Rebuild Kit` folder and run `PSP Port Rebuild Kit.exe`.
+   - macOS: right-click `PSP Port Rebuild Kit.app` and choose **Open** (needed the first time: the app is unsigned).
+4. Fill in the window:
+   - **Base APK (1.0.8)**: the 1.0.8 file.
+   - **Characters APK (1.6.x)**: the 1.6.2 file.
+   - **Icon APK (1.9.6)**: optional, the 1.9.6 file.
+   - **XMB background**: optional, any screenshot (it is scaled and cropped to 480x272); otherwise a plain logo card.
+   - **Output folder**: where the game folder is written (default `PSPPortRebuildKit/out` in your home folder).
+5. Press **Build**. Each step turns green as it finishes; the first build takes several minutes (the Unity extraction is
+   the slow part; later builds reuse it unless **Clean build** is ticked). The log should end with
+   `282/282 files byte-identical to the recorded build`; fewer means one of the APKs is a different file.
+6. Put it on the PSP: **Copy to Memory Stick...** and pick the card's root (e.g. `G:\`); it copies to
+   `PSP/GAME/TEMPLERUN` and keeps an existing save. Or copy `<output>/PSP/GAME/TEMPLERUN` there yourself. Run it from the
+   XMB under Game > Memory Stick (custom firmware needed for homebrew), or in PPSSPP.
+
+The work folder (`PSPPortRebuildKit/work`) holds the extracted APKs between builds; delete it to free space.
+
+### From source
 
 ```
-python kit/rebuild_gui.pyw          # the UI
-python kit/fetch_tools.py            # once: downloads the pinned AssetRipper into tools/
-python kit/rebuild.py --apk108 <1.0.8.apk> --apk16 <1.6.x.apk> [--apk196 <1.9.6.apk>] [--pic1 shot.png] [--clean]
+pip install UnityPy numpy pillow pygltflib     # Python 3.12
+python kit/fetch_tools.py                      # once: downloads the pinned AssetRipper into tools/
+python kit/rebuild_gui.pyw                     # the UI, or the command line:
+python kit/rebuild.py --apk108 <1.0.8.apk> --apk16 <1.6.2.apk> [--apk196 <1.9.6.apk>] [--pic1 shot.png] [--clean]
 ```
+
+## What is bundled
+
+- **AssetRipper 2.0.0** (GPL-3.0, [AssetRipper/AssetRipper](https://github.com/AssetRipper/AssetRipper)) runs in the
+  background for the Unity extraction; its license ships next to it (`tools/AssetRipper`).
+- **The PSP program**, precompiled (`prebuilt/`). The APK-derived tables live in `data/tables.bin` instead of the EBOOT,
+  so one build of the code serves everyone and the kit packs `EBOOT.PBP` itself: no PSP toolchain, no WSL.
+- Python and the converter libraries (UnityPy, NumPy, Pillow, pygltflib).
 
 ## How it works
 
