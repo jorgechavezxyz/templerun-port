@@ -3041,7 +3041,7 @@ static void render_(float alpha) {
             if (!P.dead) {                                                                /* "Lower Right": Idol Sprite 116x190 and Pause Sprite 38x42 at (-31.5,-2), both pivot bottom-right */
                 int iw = 0, ih = 0; ui_frame_size(H_IDOLH, &iw, &ih);
                 if (iw > 0) ui_sprite(H_IDOLH, 480 - iw, 272 - ih, COL_W);              /* the idol on its pedestal, bottom-right corner */
-                if (!(opt_tutorial && (autopilot || game_time < 4.0f))) {             /* (while the controls bar is up it shows "START Pause" itself) */
+                if (!(autopilot || game_time < 4.0f)) {                               /* (while the controls bar is up it shows "START Pause" itself) */
                     int g = glyph_id("START", 5);                                       /* PSP: the touch pause button becomes a START prompt, set into the */
                     if (g >= 0 && iw > 0) {                                             /* pedestal's stone plaque (47% across, 84% down the idol picture) */
                         int gx = 480 - iw + (int)(iw * 0.47f), gy = 272 - ih + (int)(ih * 0.84f);
@@ -3215,7 +3215,7 @@ static void render_(float alpha) {
             ui_prompt(1, 240, 105, 0.55f, COL_GOLD, tt);
         } else gfx_text(3, 10, 0xff40ffff, "%s", tut_text(tut_id));
     }
-    if (opt_tutorial && !P.dead && (autopilot || game_time < 4.0f)) {
+    if (!P.dead && (autopilot || game_time < 4.0f)) {             /* the controls bar: the first 4 s of every run (not only with the tutorial on) */
         if (ui_ready()) ui_hint("{LR}{L}{R} Turn   {X} Jump   {S} Slide   {NUB} Lean   {START} Pause");
         else gfx_text(1, 32, 0xffc0c0c0, "nub lean  L/R turn  X jump  [] slide  START pause");
     }
