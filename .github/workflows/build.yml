@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+permissions:
+  contents: write              # lets a tag push attach the zips to a release
 jobs:
   build:
     strategy:
