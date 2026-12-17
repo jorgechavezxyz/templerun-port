@@ -36,7 +36,7 @@ jobs:
       - name: smoke test (packaged pipeline script runs)
         shell: bash
         run: |
-          if [ "${{ runner.os }}" = "Windows" ]; then APP="dist/PSP Port Rebuild Kit/PSP Port Rebuild Kit.exe"; else APP="dist/PSP Port Rebuild Kit.app/Contents/MacOS/PSP Port Rebuild Kit"; fi
+          if [ "${{ runner.os }}" = "Windows" ]; then APP="dist/Temple Run Port/Temple Run Port.exe"; else APP="dist/Temple Run Port.app/Contents/MacOS/Temple Run Port"; fi
           P=$(dirname "$APP")
           INT=$(find dist -path "*pipeline/zpack.py" | head -1)
           mkdir t && printf 'hello hello hello hello hello hello hello hello' > t/a.bin
@@ -46,12 +46,12 @@ jobs:
         shell: bash
         run: |
           cd dist
-          if [ "${{ runner.os }}" = "Windows" ]; then 7z a "../PSPPortRebuildKit-${{ matrix.name }}.zip" "PSP Port Rebuild Kit"; else ditto -c -k --keepParent "PSP Port Rebuild Kit.app" "../PSPPortRebuildKit-${{ matrix.name }}.zip"; fi
+          if [ "${{ runner.os }}" = "Windows" ]; then 7z a "../TempleRunPort-${{ matrix.name }}.zip" "Temple Run Port"; else ditto -c -k --keepParent "Temple Run Port.app" "../TempleRunPort-${{ matrix.name }}.zip"; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: PSPPortRebuildKit-${{ matrix.name }}
-          path: PSPPortRebuildKit-${{ matrix.name }}.zip
+          name: TempleRunPort-${{ matrix.name }}
+          path: TempleRunPort-${{ matrix.name }}.zip
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: PSPPortRebuildKit-${{ matrix.name }}.zip
+          files: TempleRunPort-${{ matrix.name }}.zip

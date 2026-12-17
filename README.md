@@ -1,9 +1,14 @@
-# PSP Port Rebuild Kit
+# Temple Run Port (PSP)
 
-Builds the PSP homebrew port of Temple Run from the original Android APKs: a desktop app (Windows and macOS) that
-extracts the Unity assets, converts them to PSP formats, packs the EBOOT and writes a ready-to-copy `PSP/GAME/TEMPLERUN`
-folder. Nothing else needs installing. The kit contains code and conversion recipes only; all game content comes from
-the APKs you supply.
+A port of Temple Run to the Sony PSP (homebrew, runs on custom firmware or in PPSSPP), and the desktop app that builds it.
+
+The port is the full game: endless runner gameplay on the temple, plank and cliff paths, all power-ups, the store, the
+seven characters, objectives, stats, options, music and sound, and saves in the PSP's Saved Data screen. It runs
+smoothly on a real PSP (tested on a PSP-3000).
+
+The game itself is not in this repo. The **Temple Run Port** app (Windows and macOS) builds it from two original Android
+APKs you supply: it extracts the Unity assets, converts them to PSP formats, packs the EBOOT and writes a ready-to-copy
+`PSP/GAME/TEMPLERUN` folder. Nothing else needs installing. This repo holds code and conversion recipes only.
 
 ## APK files needed
 
@@ -31,16 +36,16 @@ To check a file: `certutil -hashfile <file.apk> SHA256` (Windows) or `shasum -a 
 ## Directions
 
 1. Get the APK files above and put them in one folder.
-2. Download the app for your computer from this repo's **Releases**: `PSPPortRebuildKit-windows.zip`,
-   `PSPPortRebuildKit-macos-arm64.zip` (Apple Silicon) or `PSPPortRebuildKit-macos-x64.zip` (Intel Mac), and unzip it.
+2. Download the app for your computer from this repo's **Releases**: `TempleRunPort-windows.zip`,
+   `TempleRunPort-macos-arm64.zip` (Apple Silicon) or `TempleRunPort-macos-x64.zip` (Intel Mac), and unzip it.
 3. Start it:
-   - Windows: open the `PSP Port Rebuild Kit` folder and run `PSP Port Rebuild Kit.exe`.
-   - macOS: right-click `PSP Port Rebuild Kit.app` and choose **Open** (needed the first time: the app is unsigned).
+   - Windows: open the `Temple Run Port` folder and run `Temple Run Port.exe`.
+   - macOS: right-click `Temple Run Port.app` and choose **Open** (needed the first time: the app is unsigned).
 4. Fill in the window:
    - **Base APK (1.0.8)**: the 1.0.8 file.
    - **Characters APK (1.6.x)**: the 1.6.2 file.
    - **XMB background**: optional, any screenshot (it is scaled and cropped to 480x272); otherwise a plain logo card.
-   - **Output folder**: where the game folder is written (default `PSPPortRebuildKit/out` in your home folder).
+   - **Output folder**: where the game folder is written (default `TempleRunPort/out` in your home folder).
 5. Press **Build**. Each step turns green as it finishes; the first build takes several minutes (the Unity extraction is
    the slow part; later builds reuse it unless **Clean build** is ticked). The log should end with
    `282/282 files byte-identical to the recorded build`; fewer means one of the APKs is a different file.
@@ -53,9 +58,9 @@ To check a file: `certutil -hashfile <file.apk> SHA256` (Windows) or `shasum -a 
 during a save can only damage the older copy; the game loads the newest good one. If a save can't be read at all (card
 error), the game won't write over it that session. Saves from earlier builds are picked up and converted. A run paused
 with HOME > Quit is kept in `PSP/GAME/TEMPLERUN/run.sav`. Rebuilding or copying never deletes either, and
-**Copy to Memory Stick** first backs the save folders up to `PSPPortRebuildKit/save-backups`.
+**Copy to Memory Stick** first backs the save folders up to `TempleRunPort/save-backups`.
 
-The work folder (`PSPPortRebuildKit/work`) holds the extracted APKs between builds; delete it to free space.
+The work folder (`TempleRunPort/work`) holds the extracted APKs between builds; delete it to free space.
 
 ### From source
 

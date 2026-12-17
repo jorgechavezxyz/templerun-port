@@ -34,7 +34,7 @@ FIELDS = [   # key, label, kind, required, hint
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("PSP Port Rebuild Kit"); self.configure(bg=BG); self.geometry("1020x700"); self.minsize(900, 600)
+        self.title("Temple Run Port"); self.configure(bg=BG); self.geometry("1020x700"); self.minsize(900, 600)
         self.cfg = {"out": os.path.join(HOME, "out"), "clean": False}
         try: self.cfg.update(json.load(open(SETTINGS)))
         except Exception: pass
@@ -64,7 +64,7 @@ class App(tk.Tk):
 
     def _layout(self):
         head = tk.Frame(self, bg=BG); head.pack(fill="x", padx=22, pady=(18, 10))
-        ttk.Label(head, text="PSP Port Rebuild Kit", style="Head.TLabel").pack(anchor="w")
+        ttk.Label(head, text="Temple Run Port", style="Head.TLabel").pack(anchor="w")
         ttk.Label(head, text="Rebuilds your personal PSP port from the APKs you own. Private use only, not for distribution.",
                   style="Sub.TLabel").pack(anchor="w", pady=(2, 0))
         body = tk.Frame(self, bg=BG); body.pack(fill="both", expand=True, padx=22, pady=(0, 18))

@@ -13,7 +13,10 @@ import argparse, glob, hashlib, io, json, os, shutil, socket, subprocess, sys, t
 FROZEN = getattr(sys, "frozen", False)                       # packaged app (PyInstaller): files are in sys._MEIPASS
 KIT = os.path.join(sys._MEIPASS, "kit") if FROZEN else os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(KIT)
-HOME = os.path.join(os.path.expanduser("~"), "PSPPortRebuildKit") if FROZEN else ROOT   # writable: work/, out/, settings
+def _home():                                                 # writable: work/, out/, settings, save-backups
+    new, old = (os.path.join(os.path.expanduser("~"), n) for n in ("TempleRunPort", "PSPPortRebuildKit"))
+    return old if os.path.isdir(old) and not os.path.exists(new) else new   # keep using a folder from before the rename
+HOME = _home() if FROZEN else ROOT
 IS_WIN = sys.platform == "win32"
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PIPE = os.path.join(ROOT, "pipeline")

@@ -21,6 +21,6 @@ for pkg in ("fmod_toolkit", "pyfmodex"):                     # ship whole packag
 a = Analysis(["kit/rebuild_gui.pyw"], pathex=[os.path.join(root, "kit"), os.path.join(root, "pipeline")], datas=datas,
              binaries=binaries, hiddenimports=hidden + ["rebuild", "pbp", "fetch_tools", "tkinter"], excludes=["matplotlib", "scipy", "pandas"])
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="PSP Port Rebuild Kit", console=False, upx=False)
-coll = COLLECT(exe, a.binaries, a.datas, name="PSP Port Rebuild Kit", upx=False)
-app = BUNDLE(coll, name="PSP Port Rebuild Kit.app", bundle_identifier="local.psp-port-rebuild-kit")
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Temple Run Port", console=False, upx=False)
+coll = COLLECT(exe, a.binaries, a.datas, name="Temple Run Port", upx=False)
+app = BUNDLE(coll, name="Temple Run Port.app", bundle_identifier="local.templerun-port")
