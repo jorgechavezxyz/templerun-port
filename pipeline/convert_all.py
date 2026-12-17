@@ -9,11 +9,14 @@ import tex2psp, mesh2psp
 
 ap = argparse.ArgumentParser(); ap.add_argument("src"); ap.add_argument("out"); ap.add_argument("--max", type=int, default=256)
 ap.add_argument("--mips", default="Temple_Run_Material,Temple_Run_Trees_Material,Water", help="comma list of texture names that get mip levels")
+ap.add_argument("--meshes", help="file with the mesh names to convert (one per line); default: all")
+ap.add_argument("--no-tex", action="store_true", help="meshes only: skip textures (and embedded textures) and previews")
 a = ap.parse_args(); MIPS = set(x for x in a.mips.split(",") if x)
+ONLY = set(open(a.meshes).read().split()) if a.meshes else None
 for d in ("tex", "mesh", "preview"): os.makedirs(os.path.join(a.out, d), exist_ok=True)
 lines, fails, tex_bytes, mesh_bytes, tris = [], [], 0, 0, 0
 
-for p in sorted(glob.glob(os.path.join(a.src, "**", "*.png"), recursive=True)):
+for p in ([] if a.no_tex else sorted(glob.glob(os.path.join(a.src, "**", "*.png"), recursive=True))):
     name = os.path.splitext(os.path.basename(p))[0]
     dst = os.path.join(a.out, "tex", name + ".ptex")
     try:
@@ -26,10 +29,11 @@ for p in sorted(glob.glob(os.path.join(a.src, "**", "*.png"), recursive=True)):
 
 for p in sorted(glob.glob(os.path.join(a.src, "**", "*.glb"), recursive=True)):
     name = os.path.splitext(os.path.basename(p))[0]
+    if ONLY is not None and name not in ONLY: continue
     dst = os.path.join(a.out, "mesh", name + ".pmsh")
     try:
         nv, nt, ns = mesh2psp.convert(p, dst)
-        for tname, png in mesh2psp.embedded_images(p).items():
+        for tname, png in ({} if a.no_tex else mesh2psp.embedded_images(p)).items():
             tdst = os.path.join(a.out, "tex", tname + ".ptex")
             if tname and not os.path.exists(tdst):
                 tmp = os.path.join(a.out, "preview", tname + "_src.png")

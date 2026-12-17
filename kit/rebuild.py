@@ -100,6 +100,8 @@ def sync_folder(src, dst, log=lambda t: None, stop=lambda: False):
     have = sum(os.path.getsize(os.path.join(dst, r)) for r in new if os.path.isfile(os.path.join(dst, r)))
     free = shutil.disk_usage(dst).free
     if free + have < need: raise BuildError(f"not enough space in {dst}: needs {need / 2**20:.0f} MB, {free / 2**20:.0f} MB free")
+    eboot = os.path.join(dst, "EBOOT.PBP")                     # until the copy completes there is no EBOOT: a copy cut short
+    if os.path.isfile(eboot): os.remove(eboot)                 # leaves no game to start, never an old one on mixed data
     for rel in sorted(new, key=lambda r: r == "EBOOT.PBP"):
         if stop(): raise BuildError("stopped")
         a, b = os.path.join(src, rel), os.path.join(dst, rel)
@@ -139,7 +141,15 @@ class Builder:
             ("Assemble output", self.s_output),
         ]
         self.verify_note = ""; self.untested = []
-        self.parallel = (3, 9)                                   # steps 3..8 are independent: they run at the same time
+        # What each step needs first. Steps whose needs are met run at the same time (mostly separate processes): the
+        # characters only read the unpacked APKs, so they convert while AssetRipper extracts.
+        n = {fn.__name__: i for i, (_, fn) in enumerate(self.steps)}
+        after = {"s_unpack": ["s_check"], "s_assetripper": ["s_unpack"], "s_chars": ["s_unpack"],
+                 "s_world": ["s_assetripper"], "s_ui": ["s_assetripper"], "s_title": ["s_assetripper"],
+                 "s_data": ["s_assetripper"], "s_sound": ["s_assetripper"],
+                 "s_verify": ["s_world", "s_ui", "s_title", "s_data", "s_chars", "s_sound"], "s_pack": ["s_verify"],
+                 "s_icons": ["s_pack"], "s_eboot": ["s_icons"], "s_output": ["s_eboot"]}
+        self.deps = {i: {n[d] for d in after.get(fn.__name__, [])} for i, (_, fn) in enumerate(self.steps)}
 
     def log(self, t):
         with self.lock: self._log(t)
@@ -204,17 +214,21 @@ class Builder:
 
     def run(self):
         os.makedirs(self.work, exist_ok=True)
-        a, b = self.parallel
         try:
-            for i in range(a): self._one(i)
-            with concurrent.futures.ThreadPoolExecutor(max_workers=b - a) as ex:   # mostly separate processes: real parallelism
-                futs = [ex.submit(self._one, i) for i in range(a, b)]
-                err = None
-                for f in concurrent.futures.as_completed(futs):
-                    if f.exception() and err is None:
-                        err = f.exception(); self.cancel()      # one failed: end the others now
-                if err: raise err if isinstance(err, BuildError) else BuildError(str(err))
-            for i in range(b, len(self.steps)): self._one(i)
+            done, running, err = set(), {}, None
+            with concurrent.futures.ThreadPoolExecutor(max_workers=len(self.steps)) as ex:
+                while len(done) < len(self.steps):
+                    if err is None:
+                        for i in range(len(self.steps)):
+                            if i not in done and i not in running.values() and self.deps[i] <= done:
+                                running[ex.submit(self._one, i)] = i
+                    if not running: break
+                    fin, _ = concurrent.futures.wait(running, return_when=concurrent.futures.FIRST_COMPLETED)
+                    for f in fin:
+                        i = running.pop(f)
+                        if f.exception() is None: done.add(i)
+                        elif err is None: err = f.exception(); self.cancel()   # one failed: end the others now
+            if err: raise err if isinstance(err, BuildError) else BuildError(str(err))
         except BuildError as e:
             if self.user_stop(): raise BuildError("stopped") from e
             if self.untested and str(e) != "stopped":           # the usual cause: a different APK than the tested one
@@ -329,29 +343,37 @@ class Builder:
         from PIL import Image
         prim = self.p("ar108p"); assets = self.p("assets")
         env = {"TR_PROJECT_ASSETS": self.p("ar108", "ExportedProject", "Assets")}
-        shutil.rmtree(assets, ignore_errors=True)
-        self.run_py("convert_all.py", prim, assets, "--max", "128", env=env)
-        for name, png, mx in (("Temple_Run_Material", "wallTexture.png", 512), ("Temple_Run_Trees_Material", "treeTexture.png", 512),
-                              ("terrainTexture", "terrainTexture.png", 256)):     # atlas name -> its source image (as in atlas_split.ATLAS)
-            tex2psp.convert(self.find_one(prim, png), os.path.join(assets, "tex", name + ".ptex"), mx, mips=True)
-        self.run_py("lightmap_uv.py", prim, assets, env=env)
-        self.run_py("atlas_split.py", prim, assets, env=env)
         content = json.load(open(os.path.join(RECIPE, "content.json")))
-        sel = self.p("mesh_sel"); shutil.rmtree(sel, ignore_errors=True); os.makedirs(sel)
-        for m in content["meshes"]: shutil.copy(os.path.join(assets, "mesh", m + ".pmsh"), sel)
-        self.run_py("make_water.py", os.path.join(sel, "water.pmsh"))
-        mesh_out = os.path.join(self.stage, "mesh"); shutil.rmtree(mesh_out, ignore_errors=True); os.makedirs(mesh_out)
-        self.run_py("subdiv_pmsh.py", sel, mesh_out)
-        pngs = {os.path.splitext(os.path.basename(p))[0]: p for p in glob.glob(os.path.join(prim, "**", "*.png"), recursive=True)}
-        emb = {}
-        for g in sorted(glob.glob(os.path.join(prim, "**", "*.glb"), recursive=True)):
-            for t, b in mesh2psp.embedded_images(g).items(): emb.setdefault(t, b)
+        recipe = json.load(open(os.path.join(RECIPE, "textures.json")))
         tex_out = os.path.join(self.stage, "tex"); shutil.rmtree(tex_out, ignore_errors=True); os.makedirs(tex_out)
-        for name, r in json.load(open(os.path.join(RECIPE, "textures.json"))).items():
-            dst = os.path.join(tex_out, name + ".ptex")
-            if r.get("split"): shutil.copy(os.path.join(assets, "tex", name + ".ptex"), dst); continue
-            src = io.BytesIO(emb[name]) if r.get("glb") else pngs[name]
-            tex2psp.convert(Image.open(src).convert("RGBA"), dst, r["max"], mips=r["mips"], clamp=r["clamp"], legacy=r["legacy"])
+
+        def textures():                                          # straight from the export: runs beside the mesh scripts
+            pngs = {os.path.splitext(os.path.basename(p))[0]: p for p in glob.glob(os.path.join(prim, "**", "*.png"), recursive=True)}
+            want = {n for n, r in recipe.items() if r.get("glb")}; emb = {}
+            for g in sorted(glob.glob(os.path.join(prim, "**", "*.glb"), recursive=True)):   # first .glb holding each one
+                if want <= emb.keys(): break
+                for t, b in mesh2psp.embedded_images(g).items(): emb.setdefault(t, b)
+            for name, r in recipe.items():
+                if r.get("split") or self.stop(): continue
+                src = io.BytesIO(emb[name]) if r.get("glb") else pngs[name]
+                tex2psp.convert(Image.open(src).convert("RGBA"), os.path.join(tex_out, name + ".ptex"), r["max"], mips=r["mips"],
+                                clamp=r["clamp"], legacy=r["legacy"])
+        with concurrent.futures.ThreadPoolExecutor(1) as ex:
+            tex_job = ex.submit(textures)
+            shutil.rmtree(assets, ignore_errors=True); os.makedirs(assets)
+            names = os.path.join(assets, "meshes.txt")                # only the meshes the game uses, no textures
+            with open(names, "w") as fh: fh.write("\n".join(content["meshes"]))
+            self.run_py("convert_all.py", prim, assets, "--max", "128", "--meshes", names, "--no-tex", env=env)
+            self.run_py("lightmap_uv.py", prim, assets, env=env)
+            self.run_py("atlas_split.py", prim, assets, env=env)
+            sel = self.p("mesh_sel"); shutil.rmtree(sel, ignore_errors=True); os.makedirs(sel)
+            for m in content["meshes"]: shutil.copy(os.path.join(assets, "mesh", m + ".pmsh"), sel)
+            self.run_py("make_water.py", os.path.join(sel, "water.pmsh"))
+            mesh_out = os.path.join(self.stage, "mesh"); shutil.rmtree(mesh_out, ignore_errors=True); os.makedirs(mesh_out)
+            self.run_py("subdiv_pmsh.py", sel, mesh_out)
+            tex_job.result()
+        for name, r in recipe.items():
+            if r.get("split"): shutil.copy(os.path.join(assets, "tex", name + ".ptex"), os.path.join(tex_out, name + ".ptex"))
         self.log(f"    {len(os.listdir(mesh_out))} meshes, {len(os.listdir(tex_out))} textures")
 
     def s_ui(self):
@@ -379,9 +401,13 @@ class Builder:
     def s_chars(self):
         d108 = self.p("apk108", "assets", "bin", "Data")
         for sub in ("chars", "skin", "monster"): shutil.rmtree(os.path.join(self.stage, sub), ignore_errors=True)
-        self.run_py("chars2psp.py", self.p("apk16", "assets", "bin", "Data"), os.path.join(self.stage, "chars"))
-        self.run_py("skin2psp.py", d108, "9", os.path.join(self.stage, "skin"), "--legacy-tex")
-        self.run_py("skin2psp.py", d108, "14", os.path.join(self.stage, "monster"), "--legacy-tex")
+        d16, chars = self.p("apk16", "assets", "bin", "Data"), os.path.join(self.stage, "chars")
+        jobs = [("chars2psp.py", d16, chars, c) for c in ("guy", "girl", "bigb", "china", "indi", "conq", "football")]
+        jobs += [("skin2psp.py", d108, "9", os.path.join(self.stage, "skin"), "--legacy-tex"),
+                 ("skin2psp.py", d108, "14", os.path.join(self.stage, "monster"), "--legacy-tex")]
+        workers = max(2, min(len(jobs), (os.cpu_count() or 4) // 2))   # one process each; leave room for the other steps
+        with concurrent.futures.ThreadPoolExecutor(workers) as ex:
+            for f in [ex.submit(self.run_py, *j) for j in jobs]: f.result()
 
     def s_sound(self):
         from snd_native import rebuild

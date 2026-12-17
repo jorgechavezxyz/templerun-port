@@ -47,7 +47,7 @@ APKS = [   # key, label, which file, what it gives the game
 ]
 NEEDS = ("1.  The two Temple Run APK files below, as single .apk files (not .xapk or .apkm bundles). They must be these "
          "exact versions: other versions are not supported.",
-         "2.  About 1.2 GB of free disk space. A build takes about a minute.",
+         "2.  About 1.2 GB of free disk space. A build takes under a minute.",
          "3.  To play: a PSP with custom firmware (for homebrew), or the PPSSPP emulator.")
 MARK = {"ok": ("\u2713", OK), "warn": ("!", WARN), "bad": ("\u2715", BAD), "busy": ("\u2026", DIM), "": ("", DIM)}
 

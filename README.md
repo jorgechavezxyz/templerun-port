@@ -48,7 +48,7 @@ You need the two APK files above, about 1.2 GB of free disk space, and a PSP wit
    version is named under the box. Untested files can still be built after a warning.
 4. **Step 2, the output folder**: where the game is written (default `TempleRunPort/out` in your home folder). Optional:
    an **XMB picture** (any screenshot; scaled and cropped to 480x272), otherwise a dark card with the logo.
-5. **Step 3, Build.** About a minute the first time and 15 seconds after that (the extracted APKs are reused; tick
+5. **Step 3, Build.** About 30 seconds the first time and 10 seconds after that on a recent PC (the extracted APKs are reused; tick
    **Start fresh** only if a build went wrong). Independent steps run side by side. The build ends by checking every
    file against the verified build: `282/282` means it is exactly right.
 6. **Step 4, Copy to Memory Stick.** Connect the PSP in USB mode or put the card in a reader and press the button: the

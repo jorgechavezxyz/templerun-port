@@ -176,6 +176,7 @@ static int a_certain(int cur, int parent) { int f = family(parent); return f && 
 
 /* ---- piece / mesh bookkeeping ---- */
 static Mesh *piece_mesh[128];                                  /* parallel to path_pieces, loaded on first use */
+static unsigned char piece_tried[128];                         /* a load during play failed: don't hit the Memory Stick every frame */
 static int find_piece(const char *name) {
     for (int i = 0; i < path_piece_count; i++) if (!strcmp(path_pieces[i].name, name)) return i;
     return 0;
@@ -1186,6 +1187,8 @@ static void save_pump(void) {                                 /* drives a backgr
     }
     if (!sd_pending || save_locked) return;
     if (sd_retry > 0 && !sd_force) { sd_retry--; return; }
+    if (!sd_force && in_title && title_t < 8.0f) return;     /* not during the opening camera sweep (an old save converted
+                                                                * at first start used to hitch it): it goes when the menu shows */
     if (!sd_force && !P.dead && !paused && !in_title && !in_store && !in_options && !in_stats && !in_objectives && root) return;   /* PSP: never save mid-run (the save utility's threads outrank the game's and can hitch it); it goes at death / pause / menus */
     sd_pending = 0; sd_retry = 0;
     memset(&sd_io, 0, sizeof sd_io);
@@ -2845,9 +2848,10 @@ static void render_(float alpha) {
 
     for (int i = 0; i < MAXNODES; i++) {
         Node *n = &nodes[i]; if (!n->used) continue;
-        if (!piece_mesh[n->piece]) {
+        if (!piece_mesh[n->piece] && !piece_tried[n->piece]) {     /* not preloaded (low memory): one try; a failure is not
+                                                                  * retried every frame (each try reads the Memory Stick) */
             char pth[96]; snprintf(pth, sizeof pth, "mesh/%s_prefab.pmsh", path_pieces[n->piece].name);
-            piece_mesh[n->piece] = res_mesh(pth, "tex");
+            piece_mesh[n->piece] = res_mesh(pth, "tex"); piece_tried[n->piece] = 1;
         }
         ScePspFVector3 p; to_eng(n->x, 0, n->z, &p);
         if (piece_mesh[n->piece]) gfx_draw_mesh(piece_mesh[n->piece], &p, 0, 1.0f);
