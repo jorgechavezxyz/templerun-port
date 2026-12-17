@@ -1,14 +1,15 @@
-"""Personal rebuild of the PSP port from your own APKs. Private: not for distribution.
+"""Builds the Temple Run PSP port from your own APKs.
 
-Takes the APKs you own, extracts their assets with AssetRipper, runs every converter in pipeline/ in the order they were
-first used, checks each output against recipe/expected.json (hashes of the verified build), packs, and compiles the EBOOT
-in WSL (pspdev). The repo holds code and recipes only; every game asset comes from your APKs at build time.
+Takes the two APKs, extracts their assets with the bundled AssetRipper, runs every converter in pipeline/ in the order
+they were first used, checks each output against recipe/expected.json (hashes of the verified build), packs, and packs
+the EBOOT from the prebuilt game program (prebuilt/). The repo holds code and recipes only; every game asset comes from
+your APKs at build time.
 
 CLI:  python kit/rebuild.py --apk108 <1.0.8 apk> --apk16 <1.6.x apk>
                             [--out <dir>] [--work <dir>] [--pic1 <png>] [--clean]
 The UI (kit/rebuild_gui.pyw) drives the same Builder.
 """
-import argparse, glob, hashlib, io, json, os, shutil, socket, subprocess, sys, time, urllib.parse, urllib.request, zipfile
+import argparse, glob, hashlib, io, json, os, shutil, socket, subprocess, sys, threading, time, urllib.parse, urllib.request, zipfile
 
 FROZEN = getattr(sys, "frozen", False)                       # packaged app (PyInstaller): files are in sys._MEIPASS
 KIT = os.path.join(sys._MEIPASS, "kit") if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +24,7 @@ PIPE = os.path.join(ROOT, "pipeline")
 RECIPE = os.path.join(ROOT, "recipe")
 sys.path.insert(0, PIPE); sys.path.insert(0, KIT)
 
+DONE = ".kit_done"                                            # marker: written when an unpack / export finished
 UI_FILES = ("ui.ptex", "ui.tbl", "store.ptex", "hud.ptex", "hud.tbl", "fx.ptex", "fx.pfx", "pk.ptex", "pk.pfx")
 
 
@@ -37,7 +39,7 @@ class Builder:
         cfg = dict(cfg)
         if not cfg.get("assetripper"):                           # the bundled copy (tools/AssetRipper, see kit/fetch_tools.py)
             import fetch_tools; cfg["assetripper"] = fetch_tools.find(os.path.join(ROOT, "tools", "AssetRipper"))
-        self.c = cfg; self.log = log; self.on_step = step; self.stop = stop
+        self.c = cfg; self.log = log; self.on_step = step; self.stop = stop; self.proc = None
         self.work = os.path.abspath(cfg["work"]); self.out = os.path.abspath(cfg["out"])
         self.stage = os.path.join(self.work, "stage")                # becomes PSP/GAME/<folder>
         self.steps = [
@@ -61,6 +63,16 @@ class Builder:
     # ------------------------------------------------------------------ helpers
     def p(self, *a): return os.path.join(self.work, *a)
 
+    def cancel(self):                                            # window closed: end the running tool too
+        pr = self.proc
+        if pr and pr.poll() is None:
+            try: pr.kill()
+            except OSError: pass
+
+    @staticmethod
+    def _finished(d):                                            # an unpack / export counts only once its marker is written
+        return os.path.isfile(os.path.join(d, DONE))
+
     def run_py(self, script, *args, env=None):
         exe = [sys.executable, "--run-script"] if FROZEN else [sys.executable, "-u"]     # the app re-runs itself as the script
         cmd = exe + [os.path.join(PIPE, script)] + [str(a) for a in args]
@@ -68,7 +80,7 @@ class Builder:
         e = dict(os.environ); e.update(env or {}); e["PYTHONIOENCODING"] = "utf-8"
         pr = subprocess.Popen(cmd, cwd=PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=e, text=True,
                               encoding="utf-8", errors="replace", creationflags=NOWIN)
-        tail = []
+        self.proc = pr; tail = []
         for line in pr.stdout:
             line = line.rstrip(); tail = (tail + [line])[-30:]
             if line: self.log("    " + line[:200])
@@ -126,15 +138,20 @@ class Builder:
                 if not any(n.startswith("assets/bin/Data/") for n in z.namelist()): raise BuildError(f"{self.c[k]} has no Unity data")
         for f in ("DATA.PSP", "PARAM.SFO"):
             if not os.path.isfile(os.path.join(ROOT, "prebuilt", f)): raise BuildError(f"prebuilt/{f} missing (the app ships it)")
+        os.makedirs(self.work, exist_ok=True)
+        need = 1.0 if self._finished(self.p("ar16")) and not self.c.get("clean") else 4.0   # GB: a first build extracts ~3 GB
+        free = shutil.disk_usage(self.work).free / 2**30
+        if free < need: raise BuildError(f"only {free:.1f} GB free on the drive of {self.work}; the build needs about {need:.0f} GB")
         self.log("    inputs OK")
 
     def s_unpack(self):
         for k, d in (("apk108", "apk108"), ("apk16", "apk16")):
             dst = self.p(d)
-            if os.path.isdir(os.path.join(dst, "assets", "bin", "Data")) and not self.c.get("clean"):
+            if self._finished(dst) and not self.c.get("clean"):
                 self.log(f"    {d}: already unpacked"); continue
             shutil.rmtree(dst, ignore_errors=True)
             with zipfile.ZipFile(self.c[k]) as z: z.extractall(dst)
+            open(os.path.join(dst, DONE), "w").close()
             self.log(f"    {d}: unpacked")
 
     def _ripper(self, apk, exports):
@@ -143,25 +160,39 @@ class Builder:
         pr = subprocess.Popen([self.c["assetripper"], "--headless", "--port", str(port)], stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL, cwd=os.path.dirname(self.c["assetripper"]),
                               creationflags=NOWIN)
+        self.proc = pr
         try:
             for _ in range(120):
+                if pr.poll() is not None: raise BuildError("AssetRipper exited at start-up")
+                if self.stop(): raise BuildError("stopped")
                 try: socket.create_connection(("127.0.0.1", port), 1).close(); break
                 except OSError: time.sleep(0.5)
             else: raise BuildError("AssetRipper did not start")
-            post = lambda ep, path: urllib.request.urlopen(urllib.request.Request(
-                f"http://127.0.0.1:{port}/{ep}", data=urllib.parse.urlencode({"path": path}).encode(), method="POST"), timeout=3600).read()
+            def post(ep, path):                                  # the request runs in a thread, so Stop works mid-export
+                box = {}
+                def req():
+                    try: box["r"] = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/{ep}",
+                            data=urllib.parse.urlencode({"path": path}).encode(), method="POST"), timeout=3600).read()
+                    except Exception as e: box["e"] = e
+                t = threading.Thread(target=req, daemon=True); t.start()
+                while t.is_alive():
+                    t.join(0.5)
+                    if self.stop(): raise BuildError("stopped")
+                    if pr.poll() is not None and t.is_alive(): raise BuildError(f"AssetRipper quit during {ep}")
+                if "e" in box: raise BuildError(f"AssetRipper {ep} failed: {box['e']}")
             self.log("    loading " + os.path.basename(apk)); post("LoadFile", apk)
             for kind, out in exports:
                 self.log(f"    exporting {kind}"); shutil.rmtree(out, ignore_errors=True); os.makedirs(out, exist_ok=True); post("Export/" + kind, out)
+                open(os.path.join(out, DONE), "w").close()
         finally:
-            pr.kill()
+            pr.kill(); self.proc = None
 
     def s_assetripper(self):
         jobs = [(self.c["apk108"], [("UnityProject", self.p("ar108")), ("PrimaryContent", self.p("ar108p"))],
                  self.p("ar108", "ExportedProject", "Assets", "Resources", "ImageData.txt")),
                 (self.c["apk16"], [("UnityProject", self.p("ar16"))], None)]
         for apk, exports, probe in jobs:
-            done = all(os.path.isdir(o) and os.listdir(o) for _, o in exports) and (probe is None or os.path.exists(probe))
+            done = all(self._finished(o) for _, o in exports) and (probe is None or os.path.exists(probe))
             if done and not self.c.get("clean"): self.log("    " + os.path.basename(apk) + ": already extracted"); continue
             self._ripper(apk, exports)
         self.find_one(self.p("ar16"), "RecordManager.cs")

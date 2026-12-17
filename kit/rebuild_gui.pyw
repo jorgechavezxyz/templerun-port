@@ -41,6 +41,13 @@ class App(tk.Tk):
         self.cfg.pop("assetripper", None); self.cfg.pop("apk196", None)   # bundled AssetRipper; 1.9.6 no longer used
         self.q = queue.Queue(); self.worker = None; self.stop_flag = False; self.t0 = 0
         self._style(); self._layout(); self.after(60, self._pump)
+        self.protocol("WM_DELETE_WINDOW", self._close)
+
+    def _close(self):                                            # closing mid-build: stop it and end AssetRipper / converters
+        if self.worker and self.worker.is_alive():
+            if not messagebox.askyesno("Temple Run Port", "A build is running. Stop it and quit?"): return
+            self.stop_flag = True; self.builder.cancel()
+        self.destroy()
 
     # ------------------------------------------------------------------ look
     def _style(self):
@@ -136,7 +143,9 @@ class App(tk.Tk):
 
     def _build(self):
         c = self._collect(); self.cfg = c
-        json.dump({k: v for k, v in c.items() if k != "work"}, open(SETTINGS, "w"), indent=1)
+        try:
+            with open(SETTINGS, "w") as fh: json.dump({k: v for k, v in c.items() if k != "work"}, fh, indent=1)
+        except OSError: pass                                     # settings are a convenience; never block a build
         for dot, lab, note in self.rows: dot.configure(text="\u25cb", fg=DIM); lab.configure(fg=DIM); note.configure(text="")
         self.logw.configure(state="normal"); self.logw.delete("1.0", "end"); self.logw.configure(state="disabled")
         self.bar["value"] = 0; self.bar["maximum"] = len(self.rows); self.stop_flag = False; self.t0 = time.time()
@@ -167,6 +176,8 @@ class App(tk.Tk):
         d = self._out_dir()
         dst = filedialog.askdirectory(title="Pick the Memory Stick (its root, e.g. G:\\)")
         if not d or not dst: return
+        if os.path.normcase(os.path.abspath(dst)).startswith(os.path.normcase(os.path.abspath(self.cfg.get("out") or ""))):
+            messagebox.showerror("Copy to Memory Stick", "That is the output folder. Pick the Memory Stick's drive."); return
         target = os.path.join(dst, "PSP", "GAME", os.path.basename(d))
         if not messagebox.askyesno("Copy to Memory Stick", f"Copy the build to\n{target}\n\nFiles already there are replaced; your save (run.sav) is kept."):
             return
